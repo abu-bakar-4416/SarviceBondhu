@@ -1,0 +1,47 @@
+{
+  "name": "servicebondhu",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "typecheck": "tsc -b",
+    "preview": "vite preview",
+    "test:i18n": "node --experimental-strip-types --test tests/i18n.test.mjs tests/dashboard-i18n.test.mjs tests/customers-i18n.test.mjs tests/appliances-i18n.test.mjs tests/service-jobs-i18n.test.mjs tests/technicians-i18n.test.mjs tests/billing-i18n.test.mjs tests/service-history-i18n.test.mjs tests/settings-i18n.test.mjs",
+    "test:customers": "node --experimental-strip-types --test tests/customers-i18n.test.mjs tests/customers-api.test.mjs",
+    "test:customers-e2e": "node --experimental-strip-types --test supabase/tests/customers-live-e2e.test.mjs",
+    "test:appliances": "node --experimental-strip-types --test tests/appliances-i18n.test.mjs tests/appliances-api.test.mjs",
+    "test:appliances-e2e": "node --experimental-strip-types --test supabase/tests/appliances-live-e2e.test.mjs",
+    "test:service-jobs": "node --experimental-strip-types --test tests/service-jobs-i18n.test.mjs tests/service-jobs-api.test.mjs",
+    "test:service-jobs-e2e": "node --experimental-strip-types --test supabase/tests/service-jobs-live-e2e.test.mjs",
+    "test:technicians": "node --experimental-strip-types --test tests/technicians-i18n.test.mjs tests/technicians-api.test.mjs",
+    "test:technicians-e2e": "node --experimental-strip-types --test supabase/tests/technicians-live-e2e.test.mjs",
+    "test:billing": "node --experimental-strip-types --test tests/billing-i18n.test.mjs tests/billing-api.test.mjs",
+    "test:billing-e2e": "node --experimental-strip-types --test supabase/tests/billing-live-e2e.test.mjs",
+    "test:service-history": "node --experimental-strip-types --test tests/service-history-i18n.test.mjs tests/service-history-api.test.mjs",
+    "test:service-history-e2e": "node --experimental-strip-types --test supabase/tests/service-history-live-e2e.test.mjs",
+    "test:settings": "node --experimental-strip-types --test tests/settings-i18n.test.mjs tests/settings-api.test.mjs",
+    "test:settings-e2e": "node --experimental-strip-types --test supabase/tests/settings-live-e2e.test.mjs",
+    "test:auth-ui": "node --experimental-strip-types --test tests/auth-ui.test.mjs",
+    "test:auth-unit": "node --experimental-strip-types --test supabase/tests/auth-unit.test.mjs",
+    "test:auth-e2e": "node --test supabase/tests/auth-e2e.test.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "playwright-core": "^1.66.1",
+    "supabase": "^3.8.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

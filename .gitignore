@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.local
+
+# Environment variables & secrets (never commit real keys)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.*.local
+
+# Supabase local CLI transient files
+supabase/.branches/
+supabase/.temp/
+
+# TypeScript incremental cache & OS files
+*.tsbuildinfo
+.DS_Store
