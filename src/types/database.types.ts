@@ -837,6 +837,30 @@ export interface Database {
           is_accessible: boolean;
         }[];
       };
+      rpc_get_dashboard_summary: {
+        Args: {
+          p_organization_id: string;
+        };
+        Returns: {
+          organization_id: string;
+          member_role: DbMemberRole;
+          can_view_financials: boolean;
+          bdt_today: string;
+          total_customers: number;
+          total_appliances: number;
+          total_service_jobs: number;
+          todays_jobs_count: number;
+          todays_completed_count: number;
+          monthly_collected_amount: number | null;
+          today_collected_amount: number | null;
+          total_outstanding_due: number | null;
+          outstanding_jobs_count: number | null;
+          status_breakdown: unknown;
+          recent_jobs: unknown;
+          outstanding_payments: unknown;
+          technicians: unknown;
+        }[];
+      };
       rpc_update_shop_profile: {
         Args: {
           p_organization_id: string;

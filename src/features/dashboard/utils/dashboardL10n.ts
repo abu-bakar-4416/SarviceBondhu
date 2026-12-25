@@ -4,8 +4,8 @@ import { MOCK_DASHBOARD_DATA } from '../data/mockDashboardData';
 import type {
   ApplianceCategory,
   DashboardBusinessInfo,
+  DashboardPaymentStatus,
   JobStatus,
-  PaymentStatus,
   TechnicianAvailability,
 } from '../types/dashboard.types';
 
@@ -19,14 +19,18 @@ const JOB_STATUS_KEY_MAP: Record<JobStatus, TranslationKey> = {
   Pending: 'statuses.pending',
   Assigned: 'statuses.assigned',
   'In Progress': 'statuses.inProgress',
+  'On Hold': 'statuses.onHold',
   Completed: 'statuses.completed',
   Cancelled: 'statuses.cancelled',
 };
 
-const PAYMENT_STATUS_KEY_MAP: Record<PaymentStatus, TranslationKey> = {
+const PAYMENT_STATUS_KEY_MAP: Record<DashboardPaymentStatus, TranslationKey> = {
   Paid: 'statuses.paid',
   Partial: 'statuses.partial',
   Unpaid: 'statuses.unpaid',
+  Unbilled: 'statuses.unbilled',
+  'Advance Collected': 'statuses.advanceCollected',
+  'No Charge': 'statuses.noCharge',
 };
 
 const APPLIANCE_CATEGORY_KEY_MAP: Record<ApplianceCategory, TranslationKey> = {
@@ -48,7 +52,7 @@ export function getJobStatusLabel(status: JobStatus, t: TranslateFn): string {
 }
 
 export function getPaymentStatusLabel(
-  status: PaymentStatus,
+  status: DashboardPaymentStatus,
   t: TranslateFn
 ): string {
   return t(PAYMENT_STATUS_KEY_MAP[status]);

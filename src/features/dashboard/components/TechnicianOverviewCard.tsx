@@ -76,9 +76,13 @@ export function TechnicianOverviewCard({
                     {tech.name}
                   </p>
                   <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-text-muted">
-                    <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
-                    <span>{tech.currentArea}</span>
-                    <span aria-hidden="true">·</span>
+                    {tech.currentArea ? (
+                      <>
+                        <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        <span>{tech.currentArea}</span>
+                        <span aria-hidden="true">·</span>
+                      </>
+                    ) : null}
                     <span className="tabular-nums">
                       {t('dashboard.technicians.activeCount', {
                         count: formatNumber(tech.activeJobsCount),

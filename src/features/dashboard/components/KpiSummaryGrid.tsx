@@ -1,5 +1,12 @@
 import type { LucideIcon } from 'lucide-react';
-import { AlertCircle, Banknote, Briefcase, Clock } from 'lucide-react';
+import {
+  AlertCircle,
+  Banknote,
+  Briefcase,
+  CheckCircle2,
+  Clock,
+  Users,
+} from 'lucide-react';
 import { Card } from '../../../components/ui';
 import { useTranslation } from '../../../i18n';
 import { cn } from '../../../utils/cn';
@@ -14,6 +21,8 @@ const metricIconMap: Record<DashboardKpiMetric['id'], LucideIcon> = {
   'active-jobs': Clock,
   'monthly-collection': Banknote,
   'total-due': AlertCircle,
+  'assigned-customers': Users,
+  'completed-jobs': CheckCircle2,
 };
 
 const iconToneClasses: Record<DashboardKpiMetric['tone'], string> = {

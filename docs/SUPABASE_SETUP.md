@@ -2,7 +2,8 @@
 
 > **Client Configuration:** [supabaseClient.ts](file:///home/abubakar/meramot/src/services/supabaseClient.ts)  
 > **TypeScript Types:** [database.types.ts](file:///home/abubakar/meramot/src/types/database.types.ts)  
-> **Environment Template:** [.env.example](file:///home/abubakar/meramot/.env.example)
+> **Environment Template:** [.env.example](file:///home/abubakar/meramot/.env.example)  
+> **Production Deployment Guide:** [DEPLOYMENT_GUIDE.md](file:///home/abubakar/meramot/docs/DEPLOYMENT_GUIDE.md) for production secrets, Edge Function deployment, hosting, backups, and smoke verification.
 
 ---
 
@@ -34,13 +35,13 @@
 
 ## 3. Running SQL Migrations (`supabase/migrations/`)
 
-The repository contains 10 ordered migrations (`0001` through `0010`) in `supabase/migrations/`:
+The repository contains 12 ordered migrations (`0001` through `0012`) in `supabase/migrations/`:
 
 ### Option A: Local Supabase Development
 ```bash
 npx supabase init    # Only if supabase/config.toml / supabase/config.jsonc has not been initialized yet
 npx supabase start   # Starts local Postgres, Auth, and PostgREST (or add --exclude to skip unused containers)
-npx supabase db reset --yes  # Applies migrations 0001..0010 cleanly from scratch
+npx supabase db reset --yes  # Applies migrations 0001..0012 cleanly from scratch
 ```
 
 > **Installed CLI in this repo:** `supabase` CLI (`3.8.0`) is installed as a project devDependency (`./node_modules/.bin/supabase`) and initialized with [supabase/config.jsonc](file:///home/abubakar/meramot/supabase/config.jsonc) targeting PostgreSQL `17`. When Docker is active and `/var/run/docker.sock` is accessible, the core local stack (including `edge-runtime`) can be started via:
@@ -51,7 +52,7 @@ npx supabase db reset --yes  # Applies migrations 0001..0010 cleanly from scratc
 ### Option B: Remote Supabase Project
 ```bash
 supabase link --project-ref <your-project-ref>
-supabase db push     # Pushes migrations 0001..0010 to the linked project
+supabase db push     # Pushes migrations 0001..0012 to the linked project
 ```
 
 ### Post-Migration Checklist

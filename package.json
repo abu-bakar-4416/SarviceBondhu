@@ -9,6 +9,8 @@
     "typecheck": "tsc -b",
     "preview": "vite preview",
     "test:i18n": "node --experimental-strip-types --test tests/i18n.test.mjs tests/dashboard-i18n.test.mjs tests/customers-i18n.test.mjs tests/appliances-i18n.test.mjs tests/service-jobs-i18n.test.mjs tests/technicians-i18n.test.mjs tests/billing-i18n.test.mjs tests/service-history-i18n.test.mjs tests/settings-i18n.test.mjs",
+    "test:dashboard": "node --experimental-strip-types --test tests/dashboard-i18n.test.mjs tests/dashboard-api.test.mjs",
+    "test:dashboard-e2e": "node --experimental-strip-types --test supabase/tests/dashboard-live-e2e.test.mjs",
     "test:customers": "node --experimental-strip-types --test tests/customers-i18n.test.mjs tests/customers-api.test.mjs",
     "test:customers-e2e": "node --experimental-strip-types --test supabase/tests/customers-live-e2e.test.mjs",
     "test:appliances": "node --experimental-strip-types --test tests/appliances-i18n.test.mjs tests/appliances-api.test.mjs",
@@ -23,6 +25,8 @@
     "test:service-history-e2e": "node --experimental-strip-types --test supabase/tests/service-history-live-e2e.test.mjs",
     "test:settings": "node --experimental-strip-types --test tests/settings-i18n.test.mjs tests/settings-api.test.mjs",
     "test:settings-e2e": "node --experimental-strip-types --test supabase/tests/settings-live-e2e.test.mjs",
+    "test:integration-e2e": "node --experimental-strip-types --test supabase/tests/full-integration-live-e2e.test.mjs",
+    "test:browser-full": "node tests/full-app-browser.e2e.mjs",
     "test:auth-ui": "node --experimental-strip-types --test tests/auth-ui.test.mjs",
     "test:auth-unit": "node --experimental-strip-types --test supabase/tests/auth-unit.test.mjs",
     "test:auth-e2e": "node --test supabase/tests/auth-e2e.test.mjs"

@@ -1,4 +1,4 @@
-import { MOCK_DASHBOARD_DATA } from '../../dashboard';
+import { MOCK_DASHBOARD_DATA } from '../../dashboard/data/mockDashboardData';
 import type {
   BusinessProfileData,
   PermissionMatrixRow,

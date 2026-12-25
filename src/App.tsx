@@ -1,8 +1,16 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { Layers } from 'lucide-react';
 import { useI18n } from './i18n';
 import { formatBDT } from './utils/formatters';
-import { AuthPortal, useAuth } from './features/auth';
+import { useAuth } from './features/auth/context/AuthContext';
 import {
   ALL_NAV_ITEMS,
   AppShell,
@@ -17,72 +25,127 @@ import {
   CardTitle,
 } from './components/ui';
 import {
-  AppliancesPage,
   createShopAppliance,
-  DEMO_REFERENCE_DATE,
   deriveApplianceDisplayCode,
   fetchShopAppliances,
   getDhakaTodayIso,
-  MOCK_APPLIANCES_DATA,
   resolveAppliancesErrorMessage,
-} from './features/appliances';
+} from './features/appliances/services/appliancesApi';
+import { DEMO_REFERENCE_DATE } from './features/appliances/utils/applianceHelpers';
+import { MOCK_APPLIANCES_DATA } from './features/appliances/data/mockAppliancesData';
 import type {
   ApplianceRecord,
   ApplianceType,
 } from './features/appliances/types/appliance.types';
 import {
   createShopCustomer,
-  CustomersPage,
   deriveCustomerDisplayCode,
   fetchShopCustomers,
-  MOCK_CUSTOMERS_DATA,
   resolveCustomersErrorMessage,
-  type CustomerRecord,
-} from './features/customers';
-import {
-  BillingPage,
-  MOCK_PAYMENTS_DATA,
-  type PaymentRecord,
-  type RecordPaymentFormValues,
-} from './features/billing';
-import { ServiceHistoryPage } from './features/service-history';
+} from './features/customers/services/customersApi';
+import { MOCK_CUSTOMERS_DATA } from './features/customers/data/mockCustomersData';
+import type { CustomerRecord } from './features/customers/types/customer.types';
+import { MOCK_PAYMENTS_DATA } from './features/billing/data/mockPaymentsData';
+import type {
+  PaymentRecord,
+  RecordPaymentFormValues,
+} from './features/billing/types/billing.types';
 import {
   fetchLiveOrganizationProfile,
+  type LiveOrganizationProfile,
+} from './features/settings/services/settingsApi';
+import {
   INITIAL_BUSINESS_PROFILE,
   MOCK_MANAGEMENT_USERS,
   MOCK_SUPPORT_ACCESS_REQUEST,
-  SettingsPage,
-  type BusinessProfileData,
-  type LiveOrganizationProfile,
-  type ShopStaffMember,
-  type SupportAccessRequest,
-  type SupportAccessStatus,
-} from './features/settings';
-import { DashboardPage } from './features/dashboard';
+} from './features/settings/data/mockSettingsData';
+import type {
+  BusinessProfileData,
+  ShopStaffMember,
+  SupportAccessRequest,
+  SupportAccessStatus,
+} from './features/settings/types/settings.types';
 import {
-  MOCK_TECHNICIANS_DATA,
-  TechniciansPage,
-  type TechnicianRecord,
-} from './features/technicians';
+  fetchLiveDashboardSummary,
+  resolveDashboardErrorMessage,
+} from './features/dashboard/services/dashboardApi';
+import type { LiveDashboardSummary } from './features/dashboard/types/dashboard.types';
+import { MOCK_TECHNICIANS_DATA } from './features/technicians/data/mockTechniciansData';
+import type { TechnicianRecord } from './features/technicians/types/technician.types';
 import {
-  CreateServiceJobModal,
   createShopServiceJob,
-  derivePaymentStatus,
   fetchShopServiceJobs,
   fetchShopTechniciansForJobs,
-  MOCK_SERVICE_JOBS_DATA,
   resolveServiceJobsErrorMessage,
-  ServiceJobsPage,
-  type CancelReasonCode,
-  type CreateJobPrefill,
-  type CreateServiceJobFormValues,
-  type JobAssignmentHistoryEntry,
-  type OnHoldReasonCode,
-  type SelectableTechnician,
-  type ServiceJobRecord,
-  type ServiceJobStatus,
-  type ServiceJobsLiveNotice,
-} from './features/service-jobs';
+} from './features/service-jobs/services/serviceJobsApi';
+import { derivePaymentStatus } from './features/service-jobs/utils/serviceJobHelpers';
+import { MOCK_SERVICE_JOBS_DATA } from './features/service-jobs/data/mockServiceJobsData';
+import type {
+  CreateJobPrefill,
+  SelectableTechnician,
+} from './features/service-jobs/components/CreateServiceJobModal';
+import type { ServiceJobsLiveNotice } from './features/service-jobs/ServiceJobsPage';
+import type {
+  CancelReasonCode,
+  CreateServiceJobFormValues,
+  JobAssignmentHistoryEntry,
+  OnHoldReasonCode,
+  ServiceJobRecord,
+  ServiceJobStatus,
+} from './features/service-jobs/types/serviceJob.types';
+
+const AuthPortal = lazy(() =>
+  import('./features/auth/AuthPortal').then((m) => ({
+    default: m.AuthPortal,
+  }))
+);
+const DashboardPage = lazy(() =>
+  import('./features/dashboard/DashboardPage').then((m) => ({
+    default: m.DashboardPage,
+  }))
+);
+const ServiceJobsPage = lazy(() =>
+  import('./features/service-jobs/ServiceJobsPage').then((m) => ({
+    default: m.ServiceJobsPage,
+  }))
+);
+const CustomersPage = lazy(() =>
+  import('./features/customers/CustomersPage').then((m) => ({
+    default: m.CustomersPage,
+  }))
+);
+const AppliancesPage = lazy(() =>
+  import('./features/appliances/AppliancesPage').then((m) => ({
+    default: m.AppliancesPage,
+  }))
+);
+const TechniciansPage = lazy(() =>
+  import('./features/technicians/TechniciansPage').then((m) => ({
+    default: m.TechniciansPage,
+  }))
+);
+const BillingPage = lazy(() =>
+  import('./features/billing/BillingPage').then((m) => ({
+    default: m.BillingPage,
+  }))
+);
+const ServiceHistoryPage = lazy(() =>
+  import('./features/service-history/ServiceHistoryPage').then((m) => ({
+    default: m.ServiceHistoryPage,
+  }))
+);
+const SettingsPage = lazy(() =>
+  import('./features/settings/SettingsPage').then((m) => ({
+    default: m.SettingsPage,
+  }))
+);
+const CreateServiceJobModal = lazy(() =>
+  import('./features/service-jobs/components/CreateServiceJobModal').then(
+    (m) => ({
+      default: m.CreateServiceJobModal,
+    })
+  )
+);
 
 export function App() {
   const { t } = useI18n();
@@ -90,14 +153,23 @@ export function App() {
   const [activeRoute, setActiveRoute] = useState<NavRouteId>('dashboard');
 
   const isLiveMode = workspaceMode === 'live' && Boolean(activeShop);
-  const liveContext = isLiveMode && activeShop
-    ? {
-        organizationId: activeShop.organization_id,
-        shopName: activeShop.shop_name,
-        memberRole: activeShop.member_role,
-        memberId: activeShop.member_id,
-      }
-    : null;
+  const activeShopOrgId = activeShop?.organization_id ?? null;
+  const activeShopName = activeShop?.shop_name ?? '';
+  const activeShopRole = activeShop?.member_role;
+  const activeShopMemberId = activeShop?.member_id;
+
+  const liveContext = useMemo(
+    () =>
+      isLiveMode && activeShopOrgId && activeShopRole
+        ? {
+            organizationId: activeShopOrgId,
+            shopName: activeShopName,
+            memberRole: activeShopRole,
+            memberId: activeShopMemberId,
+          }
+        : null,
+    [isLiveMode, activeShopOrgId, activeShopName, activeShopRole, activeShopMemberId]
+  );
 
   // Shared live customers list synchronized across Customers, Appliances, and Service Jobs
   const [liveCustomers, setLiveCustomers] = useState<CustomerRecord[]>([]);
@@ -124,11 +196,38 @@ export function App() {
   const [liveBusinessProfile, setLiveBusinessProfile] =
     useState<LiveOrganizationProfile | null>(null);
   const liveProfileSeqRef = useRef(0);
+  const [liveDashboardSummary, setLiveDashboardSummary] =
+    useState<LiveDashboardSummary | null>(null);
+  const [liveDashboardLoading, setLiveDashboardLoading] = useState(false);
+  const [liveDashboardError, setLiveDashboardError] = useState<string | null>(
+    null
+  );
+  const liveDashboardSeqRef = useRef(0);
   const tRef = useRef(t);
   tRef.current = t;
 
   const liveOrgId = activeShop?.organization_id ?? null;
   const liveMemberRole = activeShop?.member_role;
+
+  const loadLiveDashboardSummary = useCallback(async () => {
+    if (!isLiveMode || !liveOrgId) return;
+    const seq = ++liveDashboardSeqRef.current;
+    setLiveDashboardLoading(true);
+    setLiveDashboardError(null);
+    try {
+      const summary = await fetchLiveDashboardSummary(liveOrgId);
+      if (seq !== liveDashboardSeqRef.current) return;
+      setLiveDashboardSummary(summary);
+    } catch (err) {
+      if (seq !== liveDashboardSeqRef.current) return;
+      setLiveDashboardSummary(null);
+      setLiveDashboardError(resolveDashboardErrorMessage(err, tRef.current));
+    } finally {
+      if (seq === liveDashboardSeqRef.current) {
+        setLiveDashboardLoading(false);
+      }
+    }
+  }, [isLiveMode, liveOrgId]);
 
   const loadLiveBusinessProfile = useCallback(async () => {
     if (!isLiveMode || !liveOrgId) return;
@@ -204,8 +303,12 @@ export function App() {
   }, [isLiveMode, liveMemberRole, liveOrgId]);
 
   const refreshLiveJobsAndRelated = useCallback(async () => {
-    await Promise.all([loadLiveServiceJobsWorkspace(), loadLiveCustomers()]);
-  }, [loadLiveCustomers, loadLiveServiceJobsWorkspace]);
+    await Promise.all([
+      loadLiveServiceJobsWorkspace(),
+      loadLiveCustomers(),
+      loadLiveDashboardSummary(),
+    ]);
+  }, [loadLiveCustomers, loadLiveDashboardSummary, loadLiveServiceJobsWorkspace]);
 
   useEffect(() => {
     if (!isLiveMode || !activeShop?.organization_id) {
@@ -218,17 +321,22 @@ export function App() {
       setLiveServiceJobsLoading(false);
       setLiveServiceJobsError(null);
       setLiveBusinessProfile(null);
+      setLiveDashboardSummary(null);
+      setLiveDashboardLoading(false);
+      setLiveDashboardError(null);
       setJobsLiveNotice(null);
       return;
     }
     void loadLiveCustomers();
     void loadLiveServiceJobsWorkspace();
     void loadLiveBusinessProfile();
+    void loadLiveDashboardSummary();
   }, [
     activeShop?.organization_id,
     isLiveMode,
     loadLiveBusinessProfile,
     loadLiveCustomers,
+    loadLiveDashboardSummary,
     loadLiveServiceJobsWorkspace,
   ]);
 
@@ -269,6 +377,23 @@ export function App() {
     null
   );
   const [linkedJobId, setLinkedJobId] = useState<string | null>(null);
+
+  // Clear cross-module navigation, modals & route when leaving Live Mode or switching shop/account
+  const liveIdentityKey = isLiveMode
+    ? `${activeShopOrgId ?? ''}:${activeShopMemberId ?? ''}`
+    : workspaceMode;
+  const prevIdentityKeyRef = useRef(liveIdentityKey);
+  useEffect(() => {
+    if (prevIdentityKeyRef.current !== liveIdentityKey) {
+      prevIdentityKeyRef.current = liveIdentityKey;
+      setLinkedCustomerId(null);
+      setLinkedApplianceId(null);
+      setLinkedJobId(null);
+      setNewJobModalOpen(false);
+      setNewJobPrefill(null);
+      setActiveRoute('dashboard');
+    }
+  }, [liveIdentityKey]);
 
   const currentSection =
     ALL_NAV_ITEMS.find((item) => item.id === activeRoute) ?? ALL_NAV_ITEMS[0];
@@ -790,24 +915,53 @@ export function App() {
     }));
   };
 
+  const routeFallback = (
+    <Card className="p-8 text-center">
+      <p className="text-sm font-medium text-text-secondary">
+        {t('common.loading')}
+      </p>
+    </Card>
+  );
+
   if (workspaceMode === 'auth' || workspaceMode === 'shop-select') {
-    return <AuthPortal />;
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-canvas p-8 text-center text-sm text-text-secondary">{t('common.loading')}</div>}>
+        <AuthPortal />
+      </Suspense>
+    );
   }
 
   return (
     <AppShell
       activeRoute={activeRoute}
-      onSelectRoute={setActiveRoute}
+      onSelectRoute={(nextRoute) => {
+        setActiveRoute(nextRoute);
+        if (isLiveMode && nextRoute === 'dashboard') {
+          void loadLiveDashboardSummary();
+        }
+      }}
       onNewJobClick={() => handleOpenCreateJob(null)}
     >
+      <Suspense fallback={routeFallback}>
       {activeRoute === 'dashboard' ? (
         <DashboardPage
           onNewJobClick={() => handleOpenCreateJob(null)}
           onNavigate={setActiveRoute}
-          serviceJobs={serviceJobs}
-          payments={payments}
-          customers={customers}
-          appliances={appliances}
+          serviceJobs={isLiveMode ? undefined : serviceJobs}
+          payments={isLiveMode ? undefined : payments}
+          customers={isLiveMode ? undefined : customers}
+          appliances={isLiveMode ? undefined : appliances}
+          isLiveMode={isLiveMode}
+          liveDashboard={
+            isLiveMode
+              ? {
+                  summary: liveDashboardSummary,
+                  isLoading: liveDashboardLoading,
+                  error: liveDashboardError,
+                  onRefresh: loadLiveDashboardSummary,
+                }
+              : undefined
+          }
           businessOverride={
             isLiveMode
               ? {
@@ -1013,24 +1167,29 @@ export function App() {
           </Card>
         </div>
       )}
+      </Suspense>
 
       {/* Global Create New Service Job Modal */}
-      <CreateServiceJobModal
-        open={newJobModalOpen}
-        onClose={() => {
-          setNewJobModalOpen(false);
-          setNewJobPrefill(null);
-        }}
-        customers={isLiveMode ? liveCustomers : customers}
-        appliances={isLiveMode ? liveAppliances : appliances}
-        technicians={isLiveMode ? liveTechnicians : technicians}
-        isLiveMode={isLiveMode}
-        liveShopName={activeShop?.shop_name}
-        prefill={newJobPrefill}
-        onQuickAddCustomer={handleQuickAddCustomer}
-        onQuickAddAppliance={handleQuickAddAppliance}
-        onCreateJob={handleCreateJob}
-      />
+      {newJobModalOpen && (
+        <Suspense fallback={null}>
+          <CreateServiceJobModal
+            open={newJobModalOpen}
+            onClose={() => {
+              setNewJobModalOpen(false);
+              setNewJobPrefill(null);
+            }}
+            customers={isLiveMode ? liveCustomers : customers}
+            appliances={isLiveMode ? liveAppliances : appliances}
+            technicians={isLiveMode ? liveTechnicians : technicians}
+            isLiveMode={isLiveMode}
+            liveShopName={activeShop?.shop_name}
+            prefill={newJobPrefill}
+            onQuickAddCustomer={handleQuickAddCustomer}
+            onQuickAddAppliance={handleQuickAddAppliance}
+            onCreateJob={handleCreateJob}
+          />
+        </Suspense>
+      )}
     </AppShell>
   );
 }

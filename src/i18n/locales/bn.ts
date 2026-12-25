@@ -12,6 +12,7 @@ export const bnMessages: TranslationMessages = {
     demoCenterName: 'ডেমো সার্ভিস সেন্টার',
     demoCenterSubtitle: 'B2B SaaS প্রিভিউ',
     demoDataBadge: 'ডেমো ডেটা',
+    liveSyncedBadge: 'সিঙ্ক করা',
   },
   common: {
     save: 'সেভ করুন',
@@ -170,6 +171,7 @@ export const bnMessages: TranslationMessages = {
     unpaid: 'বকেয়া',
     noCharge: 'কোনো চার্জ নেই',
     unbilled: 'বিল হয়নি',
+    advanceCollected: 'অগ্রিম সংগ্রহ',
   },
   appliances: {
     ac: 'এসি (AC)',
@@ -275,15 +277,48 @@ export const bnMessages: TranslationMessages = {
     header: {
       welcome: 'স্বাগতম, {{shopName}}',
     },
+    liveStates: {
+      refresh: 'রিফ্রেশ',
+      refreshing: 'রিফ্রেশ হচ্ছে...',
+      loadingTitle: 'লাইভ ড্যাশবোর্ড তথ্য লোড হচ্ছে...',
+      loadingDescription:
+        'Supabase থেকে দোকানের যাচাইকৃত হিসাব, সাম্প্রতিক জব, বকেয়া ও টেকনিশিয়ান তথ্য আনা হচ্ছে।',
+      errorTitle: 'লাইভ ড্যাশবোর্ড তথ্য লোড করা যায়নি',
+      defaultSummaryNote:
+        'আপনার Supabase ওয়ার্কস্পেস থেকে সরাসরি সিঙ্ক করা লাইভ অপারেশনাল সারসংক্ষেপ।',
+      errors: {
+        unauthorized:
+          'অনুমতি নেই: ড্যাশবোর্ড দেখতে সক্রিয় দোকানের সদস্যপদ থাকতে হবে।',
+        network:
+          'ড্যাশবোর্ড তথ্য আনার সময় নেটওয়ার্ক সমস্যা হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
+        generic: 'এই মুহূর্তে ড্যাশবোর্ড তথ্য লোড করা যায়নি।',
+      },
+    },
+    liveRegistry: {
+      ariaLabel: 'লাইভ শপ রেজিস্ট্রি সারসংক্ষেপ',
+      customersLabel: 'মোট কাস্টমার',
+      customersSubtext: 'সক্রিয় নিবন্ধিত কাস্টমার',
+      appliancesLabel: 'নিবন্ধিত অ্যাপ্লায়েন্স',
+      appliancesSubtext: 'সব নথিভুক্ত কাস্টমার যন্ত্র',
+      totalJobsLabel: 'মোট সার্ভিস জব',
+      totalJobsSubtext: '{{completed}}টি সম্পন্ন হয়েছে',
+      assignedCustomersLabel: 'অ্যাসাইনকৃত কাস্টমার',
+      assignedAppliancesLabel: 'অ্যাসাইনকৃত অ্যাপ্লায়েন্স',
+      technicianScopeNotice:
+        'টেকনিশিয়ান ভিউ: শুধুমাত্র আপনার অ্যাসাইন করা জব ও কাজ দেখানো হচ্ছে। আপনার রোলের জন্য দোকানের আর্থিক হিসাব গোপন রাখা হয়েছে।',
+    },
     kpis: {
       ariaLabel: 'ব্যবসার সারসংক্ষেপ পরিসংখ্যান',
       todaysJobs: {
         label: 'আজকের জব',
         subtext: '{{completed}}টি সম্পন্ন · {{scheduled}}টি নির্ধারিত',
+        liveSubtext: 'আজ সম্পন্ন {{completed}}টি · মোট {{total}}টি জব',
       },
       activeJobs: {
         label: 'অপেক্ষমাণ ও চলমান জব',
         subtext: '{{pending}}টি অ্যাসাইন বাকি · {{inProgress}}টি চলমান',
+        liveSubtext:
+          'অপেক্ষমাণ {{pending}}টি · নির্ধারিত {{assigned}}টি · চলমান {{inProgress}}টি · স্থগিত {{onHold}}টি',
       },
       monthlyCollection: {
         label: 'মাসিক পেমেন্ট সংগ্রহ',
@@ -296,6 +331,18 @@ export const bnMessages: TranslationMessages = {
       totalDue: {
         label: 'মোট বকেয়া',
         subtext: '{{count}}টি বকেয়া বা আংশিক পেমেন্টের জব',
+      },
+      assignedJobs: {
+        label: 'আমার অ্যাসাইনকৃত জব',
+        subtext: 'আজ নির্ধারিত {{todayCount}}টি · আজ সম্পন্ন {{completedToday}}টি',
+      },
+      completedAssigned: {
+        label: 'সম্পন্ন করা জব',
+        subtext: 'আপনার অ্যাসাইন করা জবগুলোর মধ্যে',
+      },
+      assignedScope: {
+        label: 'অ্যাসাইনকৃত কাস্টমার',
+        subtext: '{{appliances}}টি নিবন্ধিত অ্যাপ্লায়েন্সের বিপরীতে',
       },
     },
     statusOverview: {

@@ -1,4 +1,4 @@
-import { formatApplianceDate } from '../../appliances';
+import { formatApplianceDate } from '../../appliances/utils/applianceHelpers';
 import type { ApplianceRecord } from '../../appliances/types/appliance.types';
 import type { CustomerRecord } from '../../customers';
 import type { TechnicianOverviewItem } from '../../dashboard';

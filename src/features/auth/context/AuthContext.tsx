@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -74,6 +75,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [shops, setShops] = useState<ShopMembershipSummary[]>([]);
   const [activeShop, setActiveShop] = useState<ShopMembershipSummary | null>(null);
   const [shopsError, setShopsError] = useState<string | null>(null);
+  const tRef = useRef(t);
+  tRef.current = t;
+  const activeShopRef = useRef<ShopMembershipSummary | null>(null);
+  activeShopRef.current = activeShop;
+  const sessionLoadSeqRef = useRef(0);
 
   const setAuthScreen = useCallback((screen: AuthScreenRoute) => {
     setAuthScreenState(screen);
@@ -82,6 +88,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const loadShopsForSession = useCallback(
     async (nextSession: Session | null, keepSelectorIfMulti = false) => {
+      const seq = ++sessionLoadSeqRef.current;
+
       if (!nextSession) {
         setSession(null);
         setUserProfile(null);
@@ -101,41 +109,42 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const { profile, shops: loadedShops } = await fetchAuthenticatedUserAndShops(
           nextSession.user.id
         );
+        if (seq !== sessionLoadSeqRef.current) return;
+
         setUserProfile(profile);
         setShops(loadedShops);
 
         const accessibleShops = loadedShops.filter((s) => s.is_accessible);
+        const prevActive = activeShopRef.current;
+        const resolvedActive =
+          prevActive &&
+          accessibleShops.some((s) => s.organization_id === prevActive.organization_id)
+            ? (accessibleShops.find(
+                (s) => s.organization_id === prevActive.organization_id
+              ) ?? null)
+            : !keepSelectorIfMulti && accessibleShops.length === 1
+              ? accessibleShops[0]
+              : null;
 
-        setActiveShop((prevActive) => {
-          if (
-            prevActive &&
-            accessibleShops.some((s) => s.organization_id === prevActive.organization_id)
-          ) {
-            return (
-              accessibleShops.find((s) => s.organization_id === prevActive.organization_id) ??
-              null
-            );
-          }
-          if (!keepSelectorIfMulti && accessibleShops.length === 1) {
-            return accessibleShops[0];
-          }
-          return null;
-        });
+        setActiveShop(resolvedActive);
 
-        if (accessibleShops.length === 1 && !keepSelectorIfMulti) {
+        if (resolvedActive && !keepSelectorIfMulti) {
           setWorkspaceMode('live');
           resetUrlToWorkspaceRoot();
         } else {
           setWorkspaceMode('shop-select');
         }
       } catch (err) {
-        setShopsError(resolveAuthErrorMessage(err, t));
+        if (seq !== sessionLoadSeqRef.current) return;
+        setShopsError(resolveAuthErrorMessage(err, tRef.current));
         setWorkspaceMode('shop-select');
       } finally {
-        setAuthLoading(false);
+        if (seq === sessionLoadSeqRef.current) {
+          setAuthLoading(false);
+        }
       }
     },
-    [t]
+    []
   );
 
   useEffect(() => {

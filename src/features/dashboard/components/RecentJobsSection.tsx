@@ -18,8 +18,8 @@ import {
 import { useI18n } from '../../../i18n';
 import { toBdTelHref } from '../../../utils/formatters';
 import type {
+  DashboardPaymentStatus,
   JobStatus,
-  PaymentStatus,
   RecentServiceJob,
 } from '../types/dashboard.types';
 import {
@@ -32,25 +32,31 @@ import {
 export interface RecentJobsSectionProps {
   jobs: RecentServiceJob[];
   onViewAllJobs: () => void;
+  hideFinancials?: boolean;
 }
 
 const jobStatusVariant: Record<JobStatus, BadgeVariant> = {
   Pending: 'warning',
   Assigned: 'info',
   'In Progress': 'primary',
+  'On Hold': 'neutral',
   Completed: 'success',
   Cancelled: 'danger',
 };
 
-const paymentStatusVariant: Record<PaymentStatus, BadgeVariant> = {
+const paymentStatusVariant: Record<DashboardPaymentStatus, BadgeVariant> = {
   Paid: 'success',
   Partial: 'warning',
   Unpaid: 'danger',
+  Unbilled: 'neutral',
+  'Advance Collected': 'info',
+  'No Charge': 'neutral',
 };
 
 export function RecentJobsSection({
   jobs,
   onViewAllJobs,
+  hideFinancials = false,
 }: RecentJobsSectionProps) {
   const { locale, t, formatCurrency, formatPhone } = useI18n();
 
@@ -89,15 +95,17 @@ export function RecentJobsSection({
                 {t('dashboard.recentJobs.columns.technician')}
               </TableHead>
               <TableHead>{t('dashboard.recentJobs.columns.status')}</TableHead>
-              <TableHead className="text-right">
-                {t('dashboard.recentJobs.columns.bill')}
-              </TableHead>
+              {!hideFinancials && (
+                <TableHead className="text-right">
+                  {t('dashboard.recentJobs.columns.bill')}
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
             {jobs.length === 0 ? (
               <TableEmpty
-                colSpan={6}
+                colSpan={hideFinancials ? 5 : 6}
                 title={t('dashboard.recentJobs.emptyTitle')}
                 description={t('dashboard.recentJobs.emptyDescription')}
               />
@@ -179,16 +187,20 @@ export function RecentJobsSection({
                     </Badge>
                   </TableCell>
 
-                  <TableCell className="whitespace-nowrap text-right align-top">
-                    <div className="flex flex-col items-end gap-1">
-                      <span className="font-semibold text-text-primary tabular-nums">
-                        {formatCurrency(job.totalAmount)}
-                      </span>
-                      <Badge variant={paymentStatusVariant[job.paymentStatus]}>
-                        {getPaymentStatusLabel(job.paymentStatus, t)}
-                      </Badge>
-                    </div>
-                  </TableCell>
+                  {!hideFinancials && (
+                    <TableCell className="whitespace-nowrap text-right align-top">
+                      {job.totalAmount !== null && job.paymentStatus !== null ? (
+                        <div className="flex flex-col items-end gap-1">
+                          <span className="font-semibold text-text-primary tabular-nums">
+                            {formatCurrency(job.totalAmount)}
+                          </span>
+                          <Badge variant={paymentStatusVariant[job.paymentStatus]}>
+                            {getPaymentStatusLabel(job.paymentStatus, t)}
+                          </Badge>
+                        </div>
+                      ) : null}
+                    </TableCell>
+                  )}
                 </TableRow>
               ))
             )}
@@ -261,14 +273,18 @@ export function RecentJobsSection({
                   </span>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-text-primary tabular-nums">
-                    {formatCurrency(job.totalAmount)}
-                  </span>
-                  <Badge variant={paymentStatusVariant[job.paymentStatus]}>
-                    {getPaymentStatusLabel(job.paymentStatus, t)}
-                  </Badge>
-                </div>
+                {!hideFinancials &&
+                job.totalAmount !== null &&
+                job.paymentStatus !== null ? (
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-text-primary tabular-nums">
+                      {formatCurrency(job.totalAmount)}
+                    </span>
+                    <Badge variant={paymentStatusVariant[job.paymentStatus]}>
+                      {getPaymentStatusLabel(job.paymentStatus, t)}
+                    </Badge>
+                  </div>
+                ) : null}
               </div>
             </div>
           ))

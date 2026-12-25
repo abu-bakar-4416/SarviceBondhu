@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { LogIn, LogOut, Wrench, X } from 'lucide-react';
-import { useAuth } from '../../features/auth';
+import { useAuth } from '../../features/auth/context/AuthContext';
 import { useTranslation } from '../../i18n';
 import { cn } from '../../utils/cn';
 import {

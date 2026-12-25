@@ -12,6 +12,7 @@ export const enMessages: TranslationMessages = {
     demoCenterName: 'Demo Service Center',
     demoCenterSubtitle: 'B2B SaaS Shell Preview',
     demoDataBadge: 'Demo Data',
+    liveSyncedBadge: 'Synced',
   },
   common: {
     save: 'Save',
@@ -170,6 +171,7 @@ export const enMessages: TranslationMessages = {
     unpaid: 'Unpaid',
     noCharge: 'No Charge',
     unbilled: 'Unbilled',
+    advanceCollected: 'Advance Collected',
   },
   appliances: {
     ac: 'AC',
@@ -275,15 +277,48 @@ export const enMessages: TranslationMessages = {
     header: {
       welcome: 'Welcome back, {{shopName}}',
     },
+    liveStates: {
+      refresh: 'Refresh',
+      refreshing: 'Refreshing...',
+      loadingTitle: 'Loading live dashboard summary...',
+      loadingDescription:
+        'Fetching verified shop totals, recent jobs, due payments, and technician workload from Supabase.',
+      errorTitle: 'Failed to load live dashboard data',
+      defaultSummaryNote:
+        'Live shop operational overview synced directly from your Supabase workspace.',
+      errors: {
+        unauthorized:
+          'Access denied: active shop membership is required to view dashboard metrics.',
+        network:
+          'Network error while loading dashboard summary. Check your connection and try again.',
+        generic: 'Could not load dashboard summary right now.',
+      },
+    },
+    liveRegistry: {
+      ariaLabel: 'Live shop registry summary',
+      customersLabel: 'Total Customers',
+      customersSubtext: 'Active registered customers',
+      appliancesLabel: 'Registered Appliances',
+      appliancesSubtext: 'All tracked customer units',
+      totalJobsLabel: 'Total Service Jobs',
+      totalJobsSubtext: '{{completed}} completed',
+      assignedCustomersLabel: 'Assigned Customers',
+      assignedAppliancesLabel: 'Assigned Appliances',
+      technicianScopeNotice:
+        'Technician view: showing only your assigned jobs and tasks. Shop financials are hidden for your role.',
+    },
     kpis: {
       ariaLabel: 'Business summary metrics',
       todaysJobs: {
         label: "Today's Jobs",
         subtext: '{{completed}} completed today · {{scheduled}} scheduled',
+        liveSubtext: '{{completed}} completed today · {{total}} total jobs',
       },
       activeJobs: {
         label: 'Pending & In Progress',
         subtext: '{{pending}} pending assignment · {{inProgress}} in progress',
+        liveSubtext:
+          '{{pending}} pending · {{assigned}} assigned · {{inProgress}} in progress · {{onHold}} on hold',
       },
       monthlyCollection: {
         label: 'Monthly Collection',
@@ -296,6 +331,18 @@ export const enMessages: TranslationMessages = {
       totalDue: {
         label: 'Total Due Amount',
         subtext: 'Across {{count}} unpaid or partial jobs',
+      },
+      assignedJobs: {
+        label: 'My Assigned Jobs',
+        subtext: '{{todayCount}} scheduled today · {{completedToday}} completed today',
+      },
+      completedAssigned: {
+        label: 'Completed Assigned Jobs',
+        subtext: 'Across your assigned service jobs',
+      },
+      assignedScope: {
+        label: 'Assigned Customers',
+        subtext: 'Across {{appliances}} registered appliances',
       },
     },
     statusOverview: {

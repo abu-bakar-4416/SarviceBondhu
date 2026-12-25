@@ -14,6 +14,7 @@ export interface TranslationMessages {
     demoCenterName: string;
     demoCenterSubtitle: string;
     demoDataBadge: string;
+    liveSyncedBadge: string;
   };
   common: {
     save: string;
@@ -122,6 +123,7 @@ export interface TranslationMessages {
     unpaid: string;
     noCharge: string;
     unbilled: string;
+    advanceCollected: string;
   };
   appliances: {
     ac: string;
@@ -222,13 +224,41 @@ export interface TranslationMessages {
     header: {
       welcome: string;
     };
+    liveStates: {
+      refresh: string;
+      refreshing: string;
+      loadingTitle: string;
+      loadingDescription: string;
+      errorTitle: string;
+      defaultSummaryNote: string;
+      errors: {
+        unauthorized: string;
+        network: string;
+        generic: string;
+      };
+    };
+    liveRegistry: {
+      ariaLabel: string;
+      customersLabel: string;
+      customersSubtext: string;
+      appliancesLabel: string;
+      appliancesSubtext: string;
+      totalJobsLabel: string;
+      totalJobsSubtext: string;
+      assignedCustomersLabel: string;
+      assignedAppliancesLabel: string;
+      technicianScopeNotice: string;
+    };
     kpis: {
       ariaLabel: string;
-      todaysJobs: { label: string; subtext: string };
-      activeJobs: { label: string; subtext: string };
+      todaysJobs: { label: string; subtext: string; liveSubtext: string };
+      activeJobs: { label: string; subtext: string; liveSubtext: string };
       monthlyCollection: { label: string; subtext: string };
       totalCollected: { label: string; subtext: string };
       totalDue: { label: string; subtext: string };
+      assignedJobs: { label: string; subtext: string };
+      completedAssigned: { label: string; subtext: string };
+      assignedScope: { label: string; subtext: string };
     };
     statusOverview: {
       title: string;

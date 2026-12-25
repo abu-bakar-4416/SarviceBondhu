@@ -7,7 +7,7 @@ import type {
   DbMemberRole,
   DbMemberStatus,
 } from '../../../types/database.types';
-import { normalizeBdPhone } from '../../customers';
+import { normalizeBdPhone } from '../../customers/utils/phone.ts';
 import type { ApplianceCategory } from '../../dashboard';
 import type { TechnicianRecord } from '../types/technician.types';
 

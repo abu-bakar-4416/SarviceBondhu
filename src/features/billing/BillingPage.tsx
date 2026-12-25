@@ -160,16 +160,20 @@ export function BillingPage({
   const [recordModalOpen, setRecordModalOpen] = useState(false);
   const [preselectedJobId, setPreselectedJobId] = useState<string | null>(null);
 
+  const liveOrgId = liveContext?.organizationId ?? null;
+  const liveMemberRole = liveContext?.memberRole;
+  const tRef = useRef(t);
+  tRef.current = t;
+
   const loadLiveBilling = useCallback(async () => {
-    if (!liveContext) return;
+    if (!liveOrgId || !liveMemberRole) return;
     const seq = ++fetchSeqRef.current;
     setLiveLoading(true);
     setLiveError(null);
     try {
-      const snapshot = await repository.fetchLiveBillingData(
-        liveContext.organizationId,
-        { memberRole: liveContext.memberRole }
-      );
+      const snapshot = await repository.fetchLiveBillingData(liveOrgId, {
+        memberRole: liveMemberRole,
+      });
       if (seq !== fetchSeqRef.current) return;
       setLiveSnapshot(snapshot);
     } catch (err) {
@@ -180,13 +184,13 @@ export function BillingPage({
         payments: [],
         staffMembers: [],
       });
-      setLiveError(resolveBillingErrorMessage(err, t));
+      setLiveError(resolveBillingErrorMessage(err, tRef.current));
     } finally {
       if (seq === fetchSeqRef.current) {
         setLiveLoading(false);
       }
     }
-  }, [liveContext, repository, t]);
+  }, [liveMemberRole, liveOrgId, repository]);
 
   useEffect(() => {
     if (!isLiveMode || !liveContext?.organizationId) {

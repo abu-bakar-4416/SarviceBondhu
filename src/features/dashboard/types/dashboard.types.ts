@@ -2,12 +2,19 @@ export type JobStatus =
   | 'Pending'
   | 'Assigned'
   | 'In Progress'
+  | 'On Hold'
   | 'Completed'
   | 'Cancelled';
 
 export type JobPriority = 'Normal' | 'Urgent';
 
 export type PaymentStatus = 'Paid' | 'Partial' | 'Unpaid';
+
+export type DashboardPaymentStatus =
+  | PaymentStatus
+  | 'Unbilled'
+  | 'Advance Collected'
+  | 'No Charge';
 
 export type ApplianceCategory =
   | 'AC'
@@ -26,7 +33,13 @@ export interface DashboardBusinessInfo {
 }
 
 export interface DashboardKpiMetric {
-  id: 'todays-jobs' | 'active-jobs' | 'monthly-collection' | 'total-due';
+  id:
+    | 'todays-jobs'
+    | 'active-jobs'
+    | 'monthly-collection'
+    | 'total-due'
+    | 'assigned-customers'
+    | 'completed-jobs';
   label: string;
   value: string;
   subtext: string;
@@ -51,8 +64,8 @@ export interface RecentServiceJob {
   scheduledLabel: string;
   priority: JobPriority;
   status: JobStatus;
-  totalAmount: number;
-  paymentStatus: PaymentStatus;
+  totalAmount: number | null;
+  paymentStatus: DashboardPaymentStatus | null;
 }
 
 export interface OutstandingPaymentItem {
@@ -86,4 +99,31 @@ export interface DashboardMockData {
   recentJobs: RecentServiceJob[];
   outstandingPayments: OutstandingPaymentItem[];
   technicians: TechnicianOverviewItem[];
+}
+
+export interface LiveDashboardSummary {
+  organizationId: string;
+  memberRole: 'owner' | 'manager' | 'technician';
+  canViewFinancials: boolean;
+  bdtToday: string;
+  totalCustomers: number;
+  totalAppliances: number;
+  totalServiceJobs: number;
+  todaysJobsCount: number;
+  todaysCompletedCount: number;
+  monthlyCollectedAmount: number | null;
+  todayCollectedAmount: number | null;
+  totalOutstandingDue: number | null;
+  outstandingJobsCount: number | null;
+  statusBreakdown: JobStatusCount[];
+  recentJobs: RecentServiceJob[];
+  outstandingPayments: OutstandingPaymentItem[];
+  technicians: TechnicianOverviewItem[];
+}
+
+export interface LiveDashboardState {
+  summary: LiveDashboardSummary | null;
+  isLoading: boolean;
+  error: string | null;
+  onRefresh: () => void | Promise<void>;
 }

@@ -199,16 +199,21 @@ export function TechniciansPage({
     useState<TechnicianRecord | null>(null);
   const [notice, setNotice] = useState<TechnicianNoticeState | null>(null);
 
+  const liveOrgId = liveContext?.organizationId ?? null;
+  const liveMemberRole = liveContext?.memberRole;
+  const tRef = useRef(t);
+  tRef.current = t;
+
   const loadLiveStaff = useCallback(async () => {
-    if (!liveContext) return;
+    if (!liveOrgId) return;
     const seq = ++fetchSeqRef.current;
     setLiveLoading(true);
     setLiveError(null);
     try {
       const [membersData, invitesData] = await Promise.all([
-        repository.fetchShopStaffMembers(liveContext.organizationId),
-        repository.fetchShopStaffInvitations(liveContext.organizationId, {
-          memberRole: liveContext.memberRole,
+        repository.fetchShopStaffMembers(liveOrgId),
+        repository.fetchShopStaffInvitations(liveOrgId, {
+          memberRole: liveMemberRole,
         }),
       ]);
       if (seq !== fetchSeqRef.current) return;
@@ -218,13 +223,13 @@ export function TechniciansPage({
       if (seq !== fetchSeqRef.current) return;
       setLiveStaffMembers([]);
       setLiveInvitations([]);
-      setLiveError(resolveTechniciansErrorMessage(err, t));
+      setLiveError(resolveTechniciansErrorMessage(err, tRef.current));
     } finally {
       if (seq === fetchSeqRef.current) {
         setLiveLoading(false);
       }
     }
-  }, [liveContext, repository, t]);
+  }, [liveMemberRole, liveOrgId, repository]);
 
   useEffect(() => {
     if (!isLiveMode || !liveContext?.organizationId) {

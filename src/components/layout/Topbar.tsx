@@ -1,5 +1,5 @@
 import { ArrowLeftRight, LogIn, LogOut, Menu, Plus, Wrench } from 'lucide-react';
-import { useAuth } from '../../features/auth';
+import { useAuth } from '../../features/auth/context/AuthContext';
 import { useTranslation } from '../../i18n';
 import { Button } from '../ui';
 
@@ -82,14 +82,16 @@ export function Topbar({
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-        <Button
-          variant="primary"
-          size="md"
-          leftIcon={<Plus className="h-4 w-4 stroke-[2]" aria-hidden="true" />}
-          onClick={onNewJobClick}
-        >
-          {t('topbar.newJobButton')}
-        </Button>
+        {(!isLive || activeShop?.member_role !== 'technician') && (
+          <Button
+            variant="primary"
+            size="md"
+            leftIcon={<Plus className="h-4 w-4 stroke-[2]" aria-hidden="true" />}
+            onClick={onNewJobClick}
+          >
+            {t('topbar.newJobButton')}
+          </Button>
+        )}
 
         {isLive ? (
           <div className="flex items-center gap-2 border-l border-border-default pl-2.5 sm:pl-3">

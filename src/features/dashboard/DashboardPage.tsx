@@ -1,9 +1,18 @@
+import {
+  AlertCircle,
+  CheckCircle2,
+  ShieldAlert,
+  Users,
+  Wrench,
+  Briefcase,
+} from 'lucide-react';
 import { useMemo } from 'react';
 import type { NavRouteId } from '../../components/layout';
+import { Button, Card } from '../../components/ui';
 import { useI18n } from '../../i18n';
 import type { ApplianceRecord } from '../appliances/types/appliance.types';
-import type { PaymentRecord } from '../billing';
-import { computeBillingSummary } from '../billing';
+import type { PaymentRecord } from '../billing/types/billing.types';
+import { computeBillingSummary } from '../billing/utils/billingHelpers';
 import type { CustomerRecord } from '../customers';
 import type { ServiceJobRecord } from '../service-jobs';
 import { DashboardHeader } from './components/DashboardHeader';
@@ -17,6 +26,8 @@ import type {
   DashboardBusinessInfo,
   DashboardKpiMetric,
   JobStatus,
+  JobStatusCount,
+  LiveDashboardState,
   OutstandingPaymentItem,
   RecentServiceJob,
 } from './types/dashboard.types';
@@ -30,6 +41,8 @@ export interface DashboardPageProps {
   customers?: CustomerRecord[];
   appliances?: ApplianceRecord[];
   businessOverride?: Partial<DashboardBusinessInfo>;
+  isLiveMode?: boolean;
+  liveDashboard?: LiveDashboardState;
 }
 
 export function DashboardPage({
@@ -40,70 +53,101 @@ export function DashboardPage({
   customers,
   appliances,
   businessOverride,
+  isLiveMode = false,
+  liveDashboard,
 }: DashboardPageProps) {
   const { locale, t, formatCurrency, formatNumber, formatDate } = useI18n();
 
   const {
     business: fallbackBusiness,
     kpis: fallbackKpis,
-    statusBreakdown,
+    statusBreakdown: demoStatusBreakdown,
     recentJobs: fallbackRecentJobs,
     outstandingPayments: fallbackOutstandingPayments,
-    technicians,
+    technicians: demoTechnicians,
   } = MOCK_DASHBOARD_DATA;
 
-  const rawBusiness = businessOverride
-    ? { ...fallbackBusiness, ...businessOverride }
-    : fallbackBusiness;
+  const liveSummary = isLiveMode ? liveDashboard?.summary ?? null : null;
+
+  const rawBusiness: DashboardBusinessInfo = isLiveMode
+    ? {
+        shopName: businessOverride?.shopName?.trim() || 'ServiceBondhu',
+        cityLabel: businessOverride?.cityLabel?.trim() || '',
+        dateLabel:
+          liveSummary?.bdtToday ??
+          businessOverride?.dateLabel ??
+          new Date().toISOString().slice(0, 10),
+        summaryNote:
+          businessOverride?.summaryNote?.trim() ||
+          t('dashboard.liveStates.defaultSummaryNote'),
+      }
+    : businessOverride
+      ? { ...fallbackBusiness, ...businessOverride }
+      : fallbackBusiness;
 
   const business = useMemo(
-    () => localizeDashboardBusiness(rawBusiness, t, locale),
-    [rawBusiness, t, locale]
+    () =>
+      isLiveMode
+        ? {
+            ...rawBusiness,
+            dateLabel: formatDate(rawBusiness.dateLabel, {
+              monthFormat: 'long',
+            }),
+          }
+        : localizeDashboardBusiness(rawBusiness, t, locale),
+    [isLiveMode, rawBusiness, t, locale, formatDate]
   );
 
-  const { kpis, recentJobs, outstandingPayments } = useMemo(() => {
-    const baseLocalizedKpis: DashboardKpiMetric[] = fallbackKpis.map((metric) => {
-      if (metric.id === 'todays-jobs') {
+  // Demo mode computation (preserved cleanly, never invoked in Live Mode)
+  const demoComputed = useMemo(() => {
+    if (isLiveMode) {
+      return null;
+    }
+
+    const baseLocalizedKpis: DashboardKpiMetric[] = fallbackKpis.map(
+      (metric) => {
+        if (metric.id === 'todays-jobs') {
+          return {
+            ...metric,
+            label: t('dashboard.kpis.todaysJobs.label'),
+            value: formatNumber(14),
+            subtext: t('dashboard.kpis.todaysJobs.subtext', {
+              completed: formatNumber(6),
+              scheduled: formatNumber(8),
+            }),
+          };
+        }
+        if (metric.id === 'active-jobs') {
+          return {
+            ...metric,
+            label: t('dashboard.kpis.activeJobs.label'),
+            value: formatNumber(9),
+            subtext: t('dashboard.kpis.activeJobs.subtext', {
+              pending: formatNumber(4),
+              inProgress: formatNumber(5),
+            }),
+          };
+        }
+        if (metric.id === 'monthly-collection') {
+          return {
+            ...metric,
+            label: t('dashboard.kpis.monthlyCollection.label'),
+            value: formatCurrency(148500),
+            subtext: t('dashboard.kpis.monthlyCollection.subtext', {
+              todayAmount: formatCurrency(18400),
+            }),
+          };
+        }
         return {
           ...metric,
-          label: t('dashboard.kpis.todaysJobs.label'),
-          value: formatNumber(14),
-          subtext: t('dashboard.kpis.todaysJobs.subtext', {
-            completed: formatNumber(6),
-            scheduled: formatNumber(8),
+          label: t('dashboard.kpis.totalDue.label'),
+          value: formatCurrency(34200),
+          subtext: t('dashboard.kpis.totalDue.subtext', {
+            count: formatNumber(6),
           }),
         };
       }
-      if (metric.id === 'active-jobs') {
-        return {
-          ...metric,
-          label: t('dashboard.kpis.activeJobs.label'),
-          value: formatNumber(9),
-          subtext: t('dashboard.kpis.activeJobs.subtext', {
-            pending: formatNumber(4),
-            inProgress: formatNumber(5),
-          }),
-        };
-      }
-      if (metric.id === 'monthly-collection') {
-        return {
-          ...metric,
-          label: t('dashboard.kpis.monthlyCollection.label'),
-          value: formatCurrency(148500),
-          subtext: t('dashboard.kpis.monthlyCollection.subtext', {
-            todayAmount: formatCurrency(18400),
-          }),
-        };
-      }
-      return {
-        ...metric,
-        label: t('dashboard.kpis.totalDue.label'),
-        value: formatCurrency(34200),
-        subtext: t('dashboard.kpis.totalDue.subtext', {
-          count: formatNumber(6),
-        }),
-      };
-    });
+    );
 
     if (!serviceJobs || !payments) {
       return {
@@ -188,6 +232,7 @@ export function DashboardPage({
       outstandingPayments: updatedOutstanding,
     };
   }, [
+    isLiveMode,
     serviceJobs,
     payments,
     customers,
@@ -201,29 +246,308 @@ export function DashboardPage({
     formatDate,
   ]);
 
+  // Live mode computation strictly from backend RPC summary
+  const liveComputed = useMemo(() => {
+    if (!isLiveMode || !liveSummary) {
+      return null;
+    }
+
+    const statusCount = (status: JobStatus): number =>
+      liveSummary.statusBreakdown.find((item) => item.status === status)?.count ??
+      0;
+
+    const pendingCount = statusCount('Pending');
+    const assignedCount = statusCount('Assigned');
+    const inProgressCount = statusCount('In Progress');
+    const onHoldCount = statusCount('On Hold');
+    const completedCount = statusCount('Completed');
+    const activePipelineCount =
+      pendingCount + assignedCount + inProgressCount + onHoldCount;
+
+    const kpis: DashboardKpiMetric[] = liveSummary.canViewFinancials
+      ? [
+          {
+            id: 'todays-jobs',
+            label: t('dashboard.kpis.todaysJobs.label'),
+            value: formatNumber(liveSummary.todaysJobsCount),
+            subtext: t('dashboard.kpis.todaysJobs.liveSubtext', {
+              completed: formatNumber(liveSummary.todaysCompletedCount),
+              total: formatNumber(liveSummary.totalServiceJobs),
+            }),
+            tone: 'primary',
+          },
+          {
+            id: 'active-jobs',
+            label: t('dashboard.kpis.activeJobs.label'),
+            value: formatNumber(activePipelineCount),
+            subtext: t('dashboard.kpis.activeJobs.liveSubtext', {
+              pending: formatNumber(pendingCount),
+              assigned: formatNumber(assignedCount),
+              inProgress: formatNumber(inProgressCount),
+              onHold: formatNumber(onHoldCount),
+            }),
+            tone: 'info',
+          },
+          {
+            id: 'monthly-collection',
+            label: t('dashboard.kpis.monthlyCollection.label'),
+            value: formatCurrency(liveSummary.monthlyCollectedAmount ?? 0),
+            subtext: t('dashboard.kpis.monthlyCollection.subtext', {
+              todayAmount: formatCurrency(liveSummary.todayCollectedAmount ?? 0),
+            }),
+            tone: 'success',
+          },
+          {
+            id: 'total-due',
+            label: t('dashboard.kpis.totalDue.label'),
+            value: formatCurrency(liveSummary.totalOutstandingDue ?? 0),
+            subtext: t('dashboard.kpis.totalDue.subtext', {
+              count: formatNumber(liveSummary.outstandingJobsCount ?? 0),
+            }),
+            tone: 'danger',
+          },
+        ]
+      : [
+          {
+            id: 'todays-jobs',
+            label: t('dashboard.kpis.assignedJobs.label'),
+            value: formatNumber(liveSummary.totalServiceJobs),
+            subtext: t('dashboard.kpis.assignedJobs.subtext', {
+              todayCount: formatNumber(liveSummary.todaysJobsCount),
+              completedToday: formatNumber(liveSummary.todaysCompletedCount),
+            }),
+            tone: 'primary',
+          },
+          {
+            id: 'active-jobs',
+            label: t('dashboard.kpis.activeJobs.label'),
+            value: formatNumber(activePipelineCount),
+            subtext: t('dashboard.kpis.activeJobs.liveSubtext', {
+              pending: formatNumber(pendingCount),
+              assigned: formatNumber(assignedCount),
+              inProgress: formatNumber(inProgressCount),
+              onHold: formatNumber(onHoldCount),
+            }),
+            tone: 'info',
+          },
+          {
+            id: 'completed-jobs',
+            label: t('dashboard.kpis.completedAssigned.label'),
+            value: formatNumber(completedCount),
+            subtext: t('dashboard.kpis.completedAssigned.subtext'),
+            tone: 'success',
+          },
+          {
+            id: 'assigned-customers',
+            label: t('dashboard.kpis.assignedScope.label'),
+            value: formatNumber(liveSummary.totalCustomers),
+            subtext: t('dashboard.kpis.assignedScope.subtext', {
+              appliances: formatNumber(liveSummary.totalAppliances),
+            }),
+            tone: 'primary',
+          },
+        ];
+
+    const statusBreakdown: JobStatusCount[] = liveSummary.statusBreakdown;
+
+    return {
+      kpis,
+      statusBreakdown,
+      recentJobs: liveSummary.recentJobs,
+      outstandingPayments: liveSummary.outstandingPayments,
+      technicians: liveSummary.technicians,
+      completedCount,
+    };
+  }, [isLiveMode, liveSummary, t, formatCurrency, formatNumber]);
+
+  const canCreateJob =
+    !isLiveMode || liveSummary?.memberRole !== 'technician';
+
+  if (isLiveMode) {
+    return (
+      <div className="space-y-6">
+        <DashboardHeader
+          business={business}
+          onNewJobClick={onNewJobClick}
+          isLiveMode
+          isRefreshing={Boolean(liveDashboard?.isLoading)}
+          onRefresh={liveDashboard?.onRefresh}
+          canCreateJob={canCreateJob}
+        />
+
+        {liveDashboard?.error && (
+          <Card className="border-danger-border bg-danger-bg/60 p-4">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-2.5 text-danger-text">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <div>
+                  <p className="text-sm font-semibold">
+                    {t('dashboard.liveStates.errorTitle')}
+                  </p>
+                  <p className="text-xs opacity-90">{liveDashboard.error}</p>
+                </div>
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={liveDashboard.onRefresh}
+              >
+                {t('common.retry')}
+              </Button>
+            </div>
+          </Card>
+        )}
+
+        {!liveSummary && liveDashboard?.isLoading ? (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[0, 1, 2, 3].map((idx) => (
+                <Card key={idx} className="p-5">
+                  <div className="h-4 w-28 animate-pulse rounded bg-subtle" />
+                  <div className="mt-4 h-7 w-24 animate-pulse rounded bg-subtle" />
+                  <div className="mt-2 h-3 w-36 animate-pulse rounded bg-subtle" />
+                </Card>
+              ))}
+            </div>
+            <Card className="p-6 text-center">
+              <p className="text-sm font-medium text-text-primary">
+                {t('dashboard.liveStates.loadingTitle')}
+              </p>
+              <p className="mt-1 text-xs text-text-muted">
+                {t('dashboard.liveStates.loadingDescription')}
+              </p>
+            </Card>
+          </div>
+        ) : liveSummary && liveComputed ? (
+          <>
+            {!liveSummary.canViewFinancials && (
+              <div
+                role="status"
+                className="flex items-start gap-2.5 rounded-lg border border-info-border bg-info-bg px-4 py-3 text-xs text-info-text"
+              >
+                <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{t('dashboard.liveRegistry.technicianScopeNotice')}</span>
+              </div>
+            )}
+
+            <KpiSummaryGrid metrics={liveComputed.kpis} />
+
+            {/* Live Shop Registry Summary Strip (Customers, Appliances, Jobs) */}
+            <section aria-label={t('dashboard.liveRegistry.ariaLabel')}>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <Card className="flex items-center justify-between gap-3 p-4">
+                  <div>
+                    <p className="text-xs font-medium text-text-muted">
+                      {liveSummary.canViewFinancials
+                        ? t('dashboard.liveRegistry.customersLabel')
+                        : t('dashboard.liveRegistry.assignedCustomersLabel')}
+                    </p>
+                    <p className="mt-1 text-xl font-bold text-text-primary tabular-nums">
+                      {formatNumber(liveSummary.totalCustomers)}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-text-muted">
+                      {t('dashboard.liveRegistry.customersSubtext')}
+                    </p>
+                  </div>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-default bg-canvas text-primary-600">
+                    <Users className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </Card>
+
+                <Card className="flex items-center justify-between gap-3 p-4">
+                  <div>
+                    <p className="text-xs font-medium text-text-muted">
+                      {liveSummary.canViewFinancials
+                        ? t('dashboard.liveRegistry.appliancesLabel')
+                        : t('dashboard.liveRegistry.assignedAppliancesLabel')}
+                    </p>
+                    <p className="mt-1 text-xl font-bold text-text-primary tabular-nums">
+                      {formatNumber(liveSummary.totalAppliances)}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-text-muted">
+                      {t('dashboard.liveRegistry.appliancesSubtext')}
+                    </p>
+                  </div>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-default bg-canvas text-primary-600">
+                    <Wrench className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </Card>
+
+                <Card className="flex items-center justify-between gap-3 p-4">
+                  <div>
+                    <p className="text-xs font-medium text-text-muted">
+                      {t('dashboard.liveRegistry.totalJobsLabel')}
+                    </p>
+                    <p className="mt-1 text-xl font-bold text-text-primary tabular-nums">
+                      {formatNumber(liveSummary.totalServiceJobs)}
+                    </p>
+                    <p className="mt-0.5 flex items-center gap-1 text-[11px] text-text-muted">
+                      <CheckCircle2 className="h-3 w-3 text-success-text" aria-hidden="true" />
+                      {t('dashboard.liveRegistry.totalJobsSubtext', {
+                        completed: formatNumber(liveComputed.completedCount),
+                      })}
+                    </p>
+                  </div>
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-border-default bg-canvas text-primary-600">
+                    <Briefcase className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </Card>
+              </div>
+            </section>
+
+            <JobStatusOverviewCard items={liveComputed.statusBreakdown} />
+
+            <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
+              <div className="xl:col-span-2">
+                <RecentJobsSection
+                  jobs={liveComputed.recentJobs}
+                  hideFinancials={!liveSummary.canViewFinancials}
+                  onViewAllJobs={() => onNavigate('jobs')}
+                />
+              </div>
+
+              <div className="space-y-6">
+                {liveSummary.canViewFinancials && (
+                  <OutstandingPaymentsCard
+                    payments={liveComputed.outstandingPayments}
+                    onViewBilling={() => onNavigate('billing')}
+                  />
+                )}
+                <TechnicianOverviewCard
+                  technicians={liveComputed.technicians}
+                  onViewTechnicians={() => onNavigate('technicians')}
+                />
+              </div>
+            </div>
+          </>
+        ) : null}
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <DashboardHeader business={business} onNewJobClick={onNewJobClick} />
 
-      <KpiSummaryGrid metrics={kpis} />
+      <KpiSummaryGrid metrics={demoComputed?.kpis ?? []} />
 
-      <JobStatusOverviewCard items={statusBreakdown} />
+      <JobStatusOverviewCard items={demoStatusBreakdown} />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2">
           <RecentJobsSection
-            jobs={recentJobs}
+            jobs={demoComputed?.recentJobs ?? []}
             onViewAllJobs={() => onNavigate('jobs')}
           />
         </div>
 
         <div className="space-y-6">
           <OutstandingPaymentsCard
-            payments={outstandingPayments}
+            payments={demoComputed?.outstandingPayments ?? []}
             onViewBilling={() => onNavigate('billing')}
           />
           <TechnicianOverviewCard
-            technicians={technicians}
+            technicians={demoTechnicians}
             onViewTechnicians={() => onNavigate('technicians')}
           />
         </div>

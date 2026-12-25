@@ -137,47 +137,49 @@ export function AppliancesPage({
   const customerMapRef = useRef(customerMap);
   customerMapRef.current = customerMap;
 
+  const hasControlledCustomers = Boolean(controlledCustomers);
+  const liveOrgId = liveContext?.organizationId ?? null;
+  const liveMemberRole = liveContext?.memberRole;
+  const tRef = useRef(t);
+  tRef.current = t;
+
   const loadLiveAppliances = useCallback(async () => {
-    if (!liveContext?.organizationId) return;
+    if (!liveOrgId) return;
     const seq = ++requestSeqRef.current;
     setLiveLoading(true);
     setLiveLoadError(null);
     try {
       let activeCustomers = customerMapRef.current;
-      if (!controlledCustomers) {
+      if (!hasControlledCustomers) {
         const fetchedCustomers = await repository.fetchShopCustomers(
-          liveContext.organizationId,
-          { memberRole: liveContext.memberRole }
+          liveOrgId,
+          { memberRole: liveMemberRole }
         );
         if (seq !== requestSeqRef.current) return;
         setInternalLiveCustomers(fetchedCustomers);
         activeCustomers = new Map(fetchedCustomers.map((c) => [c.id, c]));
       }
 
-      const records = await repository.fetchShopAppliances(
-        liveContext.organizationId,
-        {
-          memberRole: liveContext.memberRole,
-          customerMap: activeCustomers,
-        }
-      );
+      const records = await repository.fetchShopAppliances(liveOrgId, {
+        memberRole: liveMemberRole,
+        customerMap: activeCustomers,
+      });
       if (seq !== requestSeqRef.current) return;
       setLiveAppliances(records);
     } catch (err) {
       if (seq !== requestSeqRef.current) return;
       setLiveAppliances([]);
-      setLiveLoadError(resolveAppliancesErrorMessage(err, t));
+      setLiveLoadError(resolveAppliancesErrorMessage(err, tRef.current));
     } finally {
       if (seq === requestSeqRef.current) {
         setLiveLoading(false);
       }
     }
   }, [
-    controlledCustomers,
-    liveContext?.organizationId,
-    liveContext?.memberRole,
+    hasControlledCustomers,
+    liveMemberRole,
+    liveOrgId,
     repository,
-    t,
   ]);
 
   useEffect(() => {

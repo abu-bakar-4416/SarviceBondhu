@@ -154,17 +154,22 @@ export function ServiceJobsPage({
   const [dateTo, setDateTo] = useState('');
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
 
+  const liveOrgId = liveContext?.organizationId ?? null;
+  const liveMemberRole = liveContext?.memberRole;
+  const tRef = useRef(t);
+  tRef.current = t;
+
   const loadOwnLiveJobs = useCallback(async () => {
-    if (!liveContext || usesExternalLive) return;
+    if (!liveOrgId || usesExternalLive) return;
     const seq = ++fetchSeqRef.current;
     setOwnLiveLoading(true);
     setOwnLiveError(null);
     try {
       const [fetchedJobs, fetchedTechs] = await Promise.all([
-        repository.fetchShopServiceJobs(liveContext.organizationId, {
-          memberRole: liveContext.memberRole,
+        repository.fetchShopServiceJobs(liveOrgId, {
+          memberRole: liveMemberRole,
         }),
-        repository.fetchShopTechniciansForJobs(liveContext.organizationId),
+        repository.fetchShopTechniciansForJobs(liveOrgId),
       ]);
       if (seq !== fetchSeqRef.current) return;
       setOwnLiveJobs(fetchedJobs);
@@ -172,13 +177,13 @@ export function ServiceJobsPage({
     } catch (err) {
       if (seq !== fetchSeqRef.current) return;
       setOwnLiveJobs([]);
-      setOwnLiveError(resolveServiceJobsErrorMessage(err, t));
+      setOwnLiveError(resolveServiceJobsErrorMessage(err, tRef.current));
     } finally {
       if (seq === fetchSeqRef.current) {
         setOwnLiveLoading(false);
       }
     }
-  }, [liveContext, repository, t, usesExternalLive]);
+  }, [liveMemberRole, liveOrgId, repository, usesExternalLive]);
 
   useEffect(() => {
     if (!isLiveMode || usesExternalLive) {

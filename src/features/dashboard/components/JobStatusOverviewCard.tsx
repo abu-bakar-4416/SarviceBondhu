@@ -12,6 +12,7 @@ const statusBadgeMap: Record<JobStatus, BadgeVariant> = {
   Pending: 'warning',
   Assigned: 'info',
   'In Progress': 'primary',
+  'On Hold': 'neutral',
   Completed: 'success',
   Cancelled: 'danger',
 };
@@ -20,6 +21,7 @@ const barSegmentColorMap: Record<JobStatus, string> = {
   Pending: 'bg-amber-500',
   Assigned: 'bg-sky-500',
   'In Progress': 'bg-primary-600',
+  'On Hold': 'bg-slate-400',
   Completed: 'bg-emerald-600',
   Cancelled: 'bg-rose-500',
 };
