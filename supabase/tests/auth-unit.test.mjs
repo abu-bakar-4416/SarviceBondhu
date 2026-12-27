@@ -237,7 +237,7 @@ test('Generic HTTP / webhook SMS adapter posts expected payload and handles fail
       smsWebhookSecret: 'hook-sec-1',
       smsTimeoutMs: 3000,
       allowedOrigins: ['http://127.0.0.1:5173'],
-      isProduction: true,
+      isProduction: false,
     });
 
     const res = await adapter.sendOtpSms({

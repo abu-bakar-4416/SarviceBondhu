@@ -36,12 +36,19 @@ export interface TranslationMessages {
     language: string;
     bengali: string;
     english: string;
+    skipToContent: string;
+    appErrorTitle: string;
+    appErrorBody: string;
+    reloadApp: string;
+    lightMode: string;
+    darkMode: string;
   };
   nav: {
     primaryAriaLabel: string;
     secondaryAriaLabel: string;
     openMenuAriaLabel: string;
     closeMenuAriaLabel: string;
+    mobileAriaLabel: string;
     dashboard: { label: string; description: string };
     jobs: { label: string; description: string };
     customers: { label: string; description: string };
@@ -223,6 +230,10 @@ export interface TranslationMessages {
     defaultCityLabel: string;
     header: {
       welcome: string;
+      valuePropsAria: string;
+      valueJobs: string;
+      valueWarranty: string;
+      valueBilling: string;
     };
     liveStates: {
       refresh: string;
@@ -615,6 +626,26 @@ export interface TranslationMessages {
       waterPurifier: string;
       ips: string;
       other: string;
+    };
+    categories: {
+      title: string;
+      subtitle: string;
+      viewAll: string;
+      applianceCount: string;
+      activeJobs: string;
+      attention: string;
+      warranty: string;
+      viewAppliances: string;
+      viewJobs: string;
+      selected: string;
+      descriptions: {
+        ac: string;
+        refrigerator: string;
+        waterPurifier: string;
+        washingMachine: string;
+        ips: string;
+        other: string;
+      };
     };
     warranty: {
       underWarranty: string;

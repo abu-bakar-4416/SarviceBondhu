@@ -214,7 +214,7 @@ export function AcceptInviteFlow() {
             placeholder={t('auth.invitationIdPlaceholder')}
             required
             error={fieldErrors.invitationId}
-            className="h-11 sm:h-10 font-mono text-xs"
+            className="font-mono text-xs"
           />
 
           <Input
@@ -230,7 +230,7 @@ export function AcceptInviteFlow() {
             autoComplete="tel-national"
             required
             error={fieldErrors.mobileNumber}
-            className="h-11 sm:h-10 tabular-nums"
+            className="tabular-nums"
           />
 
           <Button

@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
 } from 'react';
-import { Layers } from 'lucide-react';
 import { useI18n } from './i18n';
 import { formatBDT } from './utils/formatters';
 import { useAuth } from './features/auth/context/AuthContext';
@@ -16,19 +15,11 @@ import {
   AppShell,
   type NavRouteId,
 } from './components/layout';
-import {
-  Badge,
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from './components/ui';
+import { Card } from './components/ui';
 import {
   createShopAppliance,
   deriveApplianceDisplayCode,
   fetchShopAppliances,
-  getDhakaTodayIso,
   resolveAppliancesErrorMessage,
 } from './features/appliances/services/appliancesApi';
 import { DEMO_REFERENCE_DATE } from './features/appliances/utils/applianceHelpers';
@@ -147,10 +138,56 @@ const CreateServiceJobModal = lazy(() =>
   )
 );
 
+function routeFromLocation(): NavRouteId {
+  if (typeof window === 'undefined') return 'dashboard';
+  const hashPath = window.location.hash.replace(/^#/, '');
+  const candidate = hashPath || window.location.pathname;
+  const match = ALL_NAV_ITEMS.find((item) => item.path === candidate);
+  return match?.id ?? 'dashboard';
+}
+
+function routeHash(route: NavRouteId): string {
+  const item = ALL_NAV_ITEMS.find((navItem) => navItem.id === route);
+  return `#${item?.path ?? '/dashboard'}`;
+}
+
 export function App() {
   const { t } = useI18n();
   const { workspaceMode, activeShop, refreshSessionAndShops } = useAuth();
-  const [activeRoute, setActiveRoute] = useState<NavRouteId>('dashboard');
+  const [activeRoute, setActiveRoute] = useState<NavRouteId>(routeFromLocation);
+
+  const navigateToRoute = useCallback((route: NavRouteId, replace = false) => {
+    setActiveRoute(route);
+    if (typeof window === 'undefined') return;
+    const nextHash = routeHash(route);
+    if (window.location.hash === nextHash) return;
+    const nextUrl = `${window.location.pathname}${window.location.search}${nextHash}`;
+    if (replace) {
+      window.history.replaceState(null, '', nextUrl);
+    } else {
+      window.history.pushState(null, '', nextUrl);
+    }
+  }, []);
+
+  useEffect(() => {
+    const syncRouteFromUrl = () => {
+      if (window.location.hash === '#main-content') return;
+      setActiveRoute(routeFromLocation());
+    };
+    if (!window.location.hash) {
+      window.history.replaceState(
+        null,
+        '',
+        `${window.location.pathname}${window.location.search}${routeHash(routeFromLocation())}`
+      );
+    }
+    window.addEventListener('hashchange', syncRouteFromUrl);
+    window.addEventListener('popstate', syncRouteFromUrl);
+    return () => {
+      window.removeEventListener('hashchange', syncRouteFromUrl);
+      window.removeEventListener('popstate', syncRouteFromUrl);
+    };
+  }, []);
 
   const isLiveMode = workspaceMode === 'live' && Boolean(activeShop);
   const activeShopOrgId = activeShop?.organization_id ?? null;
@@ -377,6 +414,8 @@ export function App() {
     null
   );
   const [linkedJobId, setLinkedJobId] = useState<string | null>(null);
+  const [linkedJobApplianceType, setLinkedJobApplianceType] =
+    useState<ApplianceType | null>(null);
 
   // Clear cross-module navigation, modals & route when leaving Live Mode or switching shop/account
   const liveIdentityKey = isLiveMode
@@ -389,14 +428,12 @@ export function App() {
       setLinkedCustomerId(null);
       setLinkedApplianceId(null);
       setLinkedJobId(null);
+      setLinkedJobApplianceType(null);
       setNewJobModalOpen(false);
       setNewJobPrefill(null);
-      setActiveRoute('dashboard');
+      navigateToRoute('dashboard', true);
     }
-  }, [liveIdentityKey]);
-
-  const currentSection =
-    ALL_NAV_ITEMS.find((item) => item.id === activeRoute) ?? ALL_NAV_ITEMS[0];
+  }, [liveIdentityKey, navigateToRoute]);
 
   const handleOpenCreateJob = (prefill: CreateJobPrefill | null = null) => {
     if (isLiveMode && activeShop?.member_role === 'technician') {
@@ -411,17 +448,22 @@ export function App() {
 
   const handleNavigateToCustomer = (customerId: string) => {
     setLinkedCustomerId(customerId);
-    setActiveRoute('customers');
+    navigateToRoute('customers');
   };
 
   const handleNavigateToAppliance = (applianceId: string) => {
     setLinkedApplianceId(applianceId);
-    setActiveRoute('appliances');
+    navigateToRoute('appliances');
   };
 
   const handleNavigateToJob = (jobId: string) => {
     setLinkedJobId(jobId);
-    setActiveRoute('jobs');
+    navigateToRoute('jobs');
+  };
+
+  const handleNavigateToCategoryJobs = (type: ApplianceType) => {
+    setLinkedJobApplianceType(type);
+    navigateToRoute('jobs');
   };
 
   const handleQuickAddCustomer = async (payload: {
@@ -490,7 +532,6 @@ export function App() {
     installationAddress: string;
   }): Promise<ApplianceRecord> => {
     if (isLiveMode && activeShop) {
-      const todayIso = getDhakaTodayIso();
       try {
         const applianceId = await createShopAppliance(
           activeShop.organization_id,
@@ -500,8 +541,8 @@ export function App() {
             brand: payload.brand,
             model: payload.model,
             serialNumber: payload.serialNumber,
-            purchaseDate: todayIso,
-            installationDate: todayIso,
+            purchaseDate: '',
+            installationDate: '',
             warrantyStartDate: '',
             warrantyExpiryDate: '',
             installationAddress: payload.installationAddress,
@@ -517,8 +558,8 @@ export function App() {
           brand: payload.brand,
           model: payload.model,
           serialNumber: payload.serialNumber || undefined,
-          purchaseDate: todayIso,
-          installationDate: todayIso,
+          purchaseDate: '',
+          installationDate: '',
           installationAddress: payload.installationAddress,
           serviceHistory: [],
         };
@@ -641,7 +682,7 @@ export function App() {
     setJobsDemoNotice(
       `Demo service job ${newJob.jobNumber} (${initialStatus}) created in local in-memory state.`
     );
-    setActiveRoute('jobs');
+    navigateToRoute('jobs');
   };
 
   const handleUpdateJobStatus = (
@@ -916,7 +957,10 @@ export function App() {
   };
 
   const routeFallback = (
-    <Card className="p-8 text-center">
+    <Card className="p-8 text-center" role="status" aria-live="polite">
+      <div className="mx-auto mb-4 h-2 w-40 overflow-hidden rounded-full bg-subtle" aria-hidden="true">
+        <div className="h-full w-1/2 animate-pulse rounded-full bg-primary-500" />
+      </div>
       <p className="text-sm font-medium text-text-secondary">
         {t('common.loading')}
       </p>
@@ -935,7 +979,7 @@ export function App() {
     <AppShell
       activeRoute={activeRoute}
       onSelectRoute={(nextRoute) => {
-        setActiveRoute(nextRoute);
+        navigateToRoute(nextRoute);
         if (isLiveMode && nextRoute === 'dashboard') {
           void loadLiveDashboardSummary();
         }
@@ -946,7 +990,7 @@ export function App() {
       {activeRoute === 'dashboard' ? (
         <DashboardPage
           onNewJobClick={() => handleOpenCreateJob(null)}
-          onNavigate={setActiveRoute}
+          onNavigate={navigateToRoute}
           serviceJobs={isLiveMode ? undefined : serviceJobs}
           payments={isLiveMode ? undefined : payments}
           customers={isLiveMode ? undefined : customers}
@@ -988,6 +1032,8 @@ export function App() {
           technicians={isLiveMode ? liveTechnicians : technicians}
           initialJobId={linkedJobId}
           onInitialJobHandled={() => setLinkedJobId(null)}
+          initialApplianceType={linkedJobApplianceType}
+          onInitialApplianceTypeHandled={() => setLinkedJobApplianceType(null)}
           demoNotice={isLiveMode ? null : jobsDemoNotice}
           onDismissNotice={() => setJobsDemoNotice(null)}
           liveContext={liveContext}
@@ -1049,6 +1095,8 @@ export function App() {
           onInitialApplianceHandled={() => setLinkedApplianceId(null)}
           liveContext={liveContext}
           onRefreshLiveCustomers={isLiveMode ? loadLiveCustomers : undefined}
+          serviceJobs={isLiveMode ? liveServiceJobs : serviceJobs}
+          onViewCategoryJobs={handleNavigateToCategoryJobs}
         />
       ) : activeRoute === 'technicians' ? (
         <TechniciansPage
@@ -1095,7 +1143,7 @@ export function App() {
           onNavigateToCustomer={handleNavigateToCustomer}
           onNavigateToAppliance={handleNavigateToAppliance}
         />
-      ) : activeRoute === 'settings' ? (
+      ) : (
         <SettingsPage
           businessProfile={businessProfile}
           onUpdateBusinessProfile={setBusinessProfile}
@@ -1111,61 +1159,6 @@ export function App() {
           }
           onRefreshRelated={isLiveMode ? refreshLiveJobsAndRelated : undefined}
         />
-      ) : (
-        <div className="space-y-6">
-          {/* Page Title Area */}
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <div className="flex items-center gap-2.5">
-                <h2 className="text-2xl font-semibold leading-8 tracking-tight text-text-primary">
-                  {currentSection.label}
-                </h2>
-                <Badge variant="info" dot>
-                  Layout Foundation
-                </Badge>
-              </div>
-              <p className="mt-1 text-sm text-text-secondary">
-                {currentSection.description}
-              </p>
-            </div>
-          </div>
-
-          {/* Simple Placeholder Content Area */}
-          <Card padded={false}>
-            <CardHeader>
-              <div className="flex items-center gap-2">
-                <Layers className="h-4 w-4 text-primary-600" aria-hidden="true" />
-                <CardTitle>
-                  {currentSection.label} — Placeholder Content Area
-                </CardTitle>
-              </div>
-              <CardDescription>
-                Route target:{' '}
-                <span className="font-medium text-text-primary">
-                  {currentSection.path}
-                </span>
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="max-w-2xl text-sm leading-6 text-text-secondary">
-                This is the initial ServiceBondhu App Shell and design system
-                foundation. Feature screens, data tables, authentication, and
-                backend integrations are intentionally deferred to upcoming
-                steps.
-              </p>
-
-              <div className="rounded-lg border border-dashed border-border-strong bg-canvas px-4 py-8 text-center">
-                <p className="text-sm font-medium text-text-primary">
-                  {currentSection.label} workspace will be built here
-                </p>
-                <p className="mt-1 text-xs text-text-muted">
-                  Use the sidebar navigation or the + New Job action in the top
-                  bar to verify responsive layout and modal interactions.
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
       )}
       </Suspense>
 

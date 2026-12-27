@@ -153,11 +153,7 @@ export async function verifyOtpProof(
       return null;
     }
 
-    if (
-      parsed.invitationId &&
-      expected.invitationId &&
-      parsed.invitationId !== expected.invitationId
-    ) {
+    if ((parsed.invitationId ?? null) !== (expected.invitationId ?? null)) {
       return null;
     }
 

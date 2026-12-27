@@ -72,6 +72,8 @@ export interface ServiceJobsPageProps {
   technicians: SelectableTechnician[];
   initialJobId?: string | null;
   onInitialJobHandled?: () => void;
+  initialApplianceType?: JobApplianceTypeFilter | null;
+  onInitialApplianceTypeHandled?: () => void;
   demoNotice?: string | null;
   onDismissNotice?: () => void;
   liveContext?: ServiceJobsLiveContext | null;
@@ -111,6 +113,8 @@ export function ServiceJobsPage({
   technicians,
   initialJobId = null,
   onInitialJobHandled,
+  initialApplianceType = null,
+  onInitialApplianceTypeHandled,
   demoNotice = null,
   onDismissNotice,
   liveContext = null,
@@ -201,6 +205,12 @@ export function ServiceJobsPage({
     setSelectedJobId(initialJobId);
     onInitialJobHandled?.();
   }, [initialJobId, onInitialJobHandled]);
+
+  useEffect(() => {
+    if (!initialApplianceType) return;
+    setSelectedApplianceType(initialApplianceType);
+    onInitialApplianceTypeHandled?.();
+  }, [initialApplianceType, onInitialApplianceTypeHandled]);
 
   const effectiveJobs = isLiveMode
     ? usesExternalLive
@@ -577,7 +587,7 @@ export function ServiceJobsPage({
               type="button"
               onClick={handleDismissBanner}
               aria-label={t('serviceJobsModule.notices.dismiss')}
-              className="inline-flex h-6 w-6 items-center justify-center rounded-md hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-primary-600"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-primary-600"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>

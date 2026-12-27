@@ -133,6 +133,7 @@ export interface Database {
           id: string;
           name: string;
           phone: string;
+          email: string | null;
           address: string | null;
           area: string | null;
           logo_url: string | null;
@@ -154,6 +155,7 @@ export interface Database {
           id?: string;
           name: string;
           phone: string;
+          email?: string | null;
           address?: string | null;
           area?: string | null;
           logo_url?: string | null;
@@ -870,6 +872,7 @@ export interface Database {
           p_area?: string | null;
           p_logo_url?: string | null;
           p_invoice_footer_note?: string | null;
+          p_email?: string | null;
         };
         Returns: undefined;
       };

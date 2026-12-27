@@ -75,18 +75,18 @@ export function ServiceHistorySummaryCards({
 
   return (
     <section aria-label={t('serviceHistoryModule.summary.ariaLabel')}>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {cards.map((item) => {
           const Icon = item.icon;
           return (
-            <Card key={item.id} className="p-5">
+            <Card key={item.id} className="sb-card-hover sb-rise-in p-4 sm:p-5">
               <div className="flex items-start justify-between gap-3">
                 <p className="text-[13px] font-medium leading-5 text-text-secondary">
                   {item.label}
                 </p>
                 <span
                   className={cn(
-                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border',
+                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border',
                     item.toneClass
                   )}
                   aria-hidden="true"
@@ -95,7 +95,7 @@ export function ServiceHistorySummaryCards({
                 </span>
               </div>
 
-              <p className="mt-3 text-[26px] font-bold leading-8 tracking-tight text-text-primary tabular-nums">
+              <p className="mt-3 break-words text-[22px] font-bold leading-8 tracking-tight text-text-primary tabular-nums sm:text-[26px]">
                 {item.value}
               </p>
 

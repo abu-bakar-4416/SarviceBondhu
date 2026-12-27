@@ -17,6 +17,7 @@ import {
   normalizeBdPhone,
   type CustomerRecord,
 } from '../customers';
+import { ApplianceCategorySections } from './components/ApplianceCategorySections';
 import { ApplianceDetailsDrawer } from './components/ApplianceDetailsDrawer';
 import { ApplianceFormModal } from './components/ApplianceFormModal';
 import { ApplianceListSection } from './components/ApplianceListSection';
@@ -28,6 +29,7 @@ import {
 } from './components/AppliancesFilterBar';
 import { AppliancesHeader } from './components/AppliancesHeader';
 import { ApplianceSummaryCards } from './components/ApplianceSummaryCards';
+import type { ServiceJobRecord } from '../service-jobs/types/serviceJob.types';
 import { MOCK_APPLIANCES_DATA } from './data/mockAppliancesData';
 import {
   createShopAppliance,
@@ -78,6 +80,8 @@ export interface AppliancesPageProps {
   onInitialApplianceHandled?: () => void;
   liveContext?: AppliancesLiveContext | null;
   onRefreshLiveCustomers?: () => Promise<void>;
+  serviceJobs?: ServiceJobRecord[];
+  onViewCategoryJobs?: (type: ApplianceType) => void;
   repository?: AppliancesRepositoryAdapter;
 }
 
@@ -97,6 +101,8 @@ export function AppliancesPage({
   onInitialApplianceHandled,
   liveContext = null,
   onRefreshLiveCustomers,
+  serviceJobs = [],
+  onViewCategoryJobs,
   repository = DEFAULT_APPLIANCE_REPOSITORY,
 }: AppliancesPageProps) {
   const { t } = useI18n();
@@ -508,7 +514,7 @@ export function AppliancesPage({
             type="button"
             onClick={() => setNotice(null)}
             aria-label={t('appliancesModule.notices.dismiss')}
-            className="inline-flex h-6 w-6 items-center justify-center rounded-md hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-primary-600"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-primary-600"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -546,6 +552,21 @@ export function AppliancesPage({
 
       <ApplianceSummaryCards appliances={appliances} />
 
+      <ApplianceCategorySections
+        appliances={appliances}
+        serviceJobs={serviceJobs}
+        selectedType={selectedType}
+        onSelectCategory={(type) => {
+          setSelectedType(type);
+          window.requestAnimationFrame(() => {
+            document
+              .getElementById('appliance-list-section')
+              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }}
+        onViewCategoryJobs={onViewCategoryJobs}
+      />
+
       <AppliancesFilterBar
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -564,7 +585,8 @@ export function AppliancesPage({
         totalCount={appliances.length}
       />
 
-      <ApplianceListSection
+      <div id="appliance-list-section" className="scroll-mt-24">
+        <ApplianceListSection
         appliances={filteredAppliances}
         totalAppliancesCount={appliances.length}
         customerMap={customerMap}
@@ -572,8 +594,9 @@ export function AppliancesPage({
         canManageAppliances={canManageAppliances}
         onSelectAppliance={(appliance) => setSelectedApplianceId(appliance.id)}
         onClearFilters={handleClearFilters}
-        onAddApplianceClick={handleOpenAddModal}
-      />
+          onAddApplianceClick={handleOpenAddModal}
+        />
+      </div>
 
       <ApplianceDetailsDrawer
         appliance={selectedAppliance}

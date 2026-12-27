@@ -319,6 +319,29 @@ export function CreateServiceJobModal({
       );
     }
 
+    if (duplicateQuickCustomer && duplicateQuickCustomer.status !== 'Archived') {
+      // Never create a second customer with the same mobile number.
+      setValues((prev) => ({
+        ...prev,
+        customerId: duplicateQuickCustomer.id,
+        applianceId: '',
+      }));
+      setErrors((prev) => ({ ...prev, customerId: undefined }));
+      setShowQuickCustomer(false);
+      setQcName('');
+      setQcPhone('');
+      setQcArea('');
+      setQcAddress('');
+      setQcErrors({});
+      return;
+    }
+    if (duplicateQuickCustomer) {
+      nextErr.phone = t('serviceJobsModule.createModal.duplicatePhoneAlert', {
+        name: duplicateQuickCustomer.name,
+        status: getApplianceCustomerStatusLabel(duplicateQuickCustomer.status, t),
+      });
+    }
+
     if (Object.keys(nextErr).length > 0) {
       setQcErrors(nextErr);
       return;
@@ -1190,7 +1213,8 @@ export function CreateServiceJobModal({
             ) : (
               <Input
                 label={t('serviceJobsModule.createModal.estimatedChargeLabel')}
-                type="number"
+                type="text"
+              inputMode="numeric"
                 min={0}
                 leftAddon="৳"
                 placeholder="0"

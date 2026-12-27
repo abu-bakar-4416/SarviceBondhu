@@ -1,7 +1,7 @@
 # ServiceBondhu — End-to-End User Flows
 
 > **সংস্করণ:** v2.0 (Aligned with Final MVP Business Rules)  
-> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](file:///home/abubakar/meramot/docs/MVP_BUSINESS_RULES.md)  
+> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](MVP_BUSINESS_RULES.md)  
 > **লক্ষ্য:** প্রতিটি ব্যবহারকারীর কাজের ধাপ, শর্ত, বিকল্প পথ এবং এরর হ্যান্ডলিং স্পষ্টভাবে সংজ্ঞায়িত করা যাতে Backend, API ও UI একই নিয়মে কাজ করে।
 
 ---

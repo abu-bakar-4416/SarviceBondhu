@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { LogIn, LogOut, Wrench, X } from 'lucide-react';
 import { useAuth } from '../../features/auth/context/AuthContext';
 import { useTranslation } from '../../i18n';
@@ -23,22 +23,22 @@ function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <div
       className={cn(
-        'flex h-16 shrink-0 items-center border-b border-border-default',
+        'flex h-[72px] shrink-0 items-center border-b border-white/10',
         compact ? 'justify-center px-2 lg:justify-start lg:px-5' : 'px-5'
       )}
     >
       <div className="flex items-center gap-3 min-w-0">
         <div
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-800 text-white shadow-xs"
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 via-primary-600 to-accent-600 text-white shadow-[0_12px_28px_-12px_rgba(47,125,246,0.9)] ring-1 ring-white/20"
           aria-hidden="true"
         >
           <Wrench className="h-4.5 w-4.5 stroke-[1.75]" />
         </div>
         <div className={cn('min-w-0', compact && 'hidden lg:block')}>
-          <span className="block truncate text-[15px] font-semibold tracking-tight text-primary-950">
+          <span className="block truncate text-[15px] font-semibold tracking-tight text-white">
             {t('app.name')}
           </span>
-          <span className="block truncate text-[11px] font-medium text-text-muted">
+          <span className="block truncate text-[11px] font-medium text-slate-300">
             {t('app.tagline')}
           </span>
         </div>
@@ -67,22 +67,23 @@ function NavButton({
       type="button"
       onClick={onClick}
       title={compact ? label : undefined}
+      aria-label={label}
       aria-current={isActive ? 'page' : undefined}
       className={cn(
-        'group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors duration-150',
-        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600',
+        'group relative flex min-h-11 w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-150',
+        'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
         compact && 'justify-center px-0 lg:justify-start lg:px-3',
         isActive
-          ? 'bg-primary-50 text-primary-800'
-          : 'text-text-secondary hover:bg-canvas hover:text-text-primary'
+          ? 'bg-white text-primary-900 shadow-[0_12px_28px_-18px_rgba(255,255,255,0.75)]'
+          : 'text-slate-200 hover:bg-white/10 hover:text-white'
       )}
     >
       <Icon
         className={cn(
           'h-[18px] w-[18px] shrink-0 stroke-[1.75] transition-colors duration-150',
           isActive
-            ? 'text-primary-600'
-            : 'text-text-muted group-hover:text-text-primary'
+            ? 'text-primary-700'
+            : 'text-slate-400 group-hover:text-white'
         )}
         aria-hidden="true"
       />
@@ -128,7 +129,7 @@ function SidebarNavContent({
         ))}
       </nav>
 
-      <div className="mt-6 border-t border-border-default pt-4">
+      <div className="mt-6 border-t border-white/10 pt-4">
         <nav aria-label={t('nav.secondaryAriaLabel')} className="space-y-1">
           {SECONDARY_NAV_ITEMS.map((item) => (
             <NavButton
@@ -143,15 +144,15 @@ function SidebarNavContent({
 
         <div
           className={cn(
-            'mt-4 rounded-lg border border-border-default bg-canvas px-3 py-2.5 space-y-2',
+            'mt-4 rounded-2xl border border-white/10 bg-white/[0.07] px-3 py-3 space-y-2.5 backdrop-blur',
             compact && 'hidden lg:block'
           )}
         >
           <div>
-            <p className="truncate text-xs font-semibold text-text-primary">
+            <p className="truncate text-xs font-semibold text-white">
               {isLive ? activeShop?.shop_name : t('app.demoCenterName')}
             </p>
-            <p className="truncate text-[11px] text-text-muted">
+            <p className="truncate text-[11px] text-slate-300">
               {isLive ? liveRoleLabel : t('app.demoCenterSubtitle')}
             </p>
           </div>
@@ -165,7 +166,7 @@ function SidebarNavContent({
                 openAuthScreen('login');
               }
             }}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-border-default bg-surface px-2.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:bg-subtle hover:text-text-primary focus-visible:outline-2 focus-visible:outline-primary-600"
+            className="inline-flex min-h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-2.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
           >
             {isLive ? (
               <>
@@ -191,24 +192,54 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
 }: SidebarProps) {
+  const { t } = useTranslation();
+  const mobileCloseRef = useRef<HTMLButtonElement>(null);
+  const mobilePanelRef = useRef<HTMLElement>(null);
+  const onCloseMobileRef = useRef(onCloseMobile);
+  onCloseMobileRef.current = onCloseMobile;
+
   useEffect(() => {
     if (!mobileOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        onCloseMobile();
+        event.preventDefault();
+        onCloseMobileRef.current();
+        return;
+      }
+
+      if (event.key !== 'Tab' || !mobilePanelRef.current) return;
+      const focusable = Array.from(
+        mobilePanelRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+        )
+      ).filter((element) => element.offsetParent !== null || element === document.activeElement);
+      if (focusable.length === 0) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
 
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    const focusTimer = window.setTimeout(() => mobileCloseRef.current?.focus(), 0);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = previousOverflow;
       window.removeEventListener('keydown', handleKeyDown);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus?.();
     };
-  }, [mobileOpen, onCloseMobile]);
+  }, [mobileOpen]);
 
   const handleSelect = (route: NavRouteId) => {
     onSelectRoute(route);
@@ -219,8 +250,8 @@ export function Sidebar({
     <>
       {/* Tablet (72px icon rail) & Desktop (240px full sidebar) */}
       <aside
-        aria-label="Sidebar"
-        className="hidden md:flex md:w-[72px] lg:w-[240px] shrink-0 flex-col border-r border-border-default bg-surface"
+        aria-label={t('nav.primaryAriaLabel')}
+        className="sticky top-0 hidden h-dvh md:flex md:w-[76px] lg:w-[252px] shrink-0 flex-col border-r border-primary-900 bg-[linear-gradient(180deg,#0b1f3a_0%,#081426_58%,#07111f_100%)] shadow-[18px_0_45px_-35px_rgba(8,20,38,0.8)]"
       >
         <BrandMark compact />
         <SidebarNavContent
@@ -234,7 +265,7 @@ export function Sidebar({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex md:hidden">
           <div
-            className="fixed inset-0 bg-primary-950/45 backdrop-blur-[1px]"
+            className="animate-sb-fade-in fixed inset-0 bg-primary-950/60 backdrop-blur-[2px]"
             onClick={onCloseMobile}
             aria-hidden="true"
           />
@@ -242,18 +273,19 @@ export function Sidebar({
           <aside
             role="dialog"
             aria-modal="true"
-            aria-label="Mobile navigation"
-            className="relative z-10 flex h-full w-[264px] max-w-[85vw] flex-col border-r border-border-default bg-surface shadow-modal"
+            aria-label={t('nav.mobileAriaLabel')}
+            className="animate-sb-nav-in relative z-10 flex h-full w-[280px] max-w-[88vw] flex-col border-r border-primary-900 bg-[linear-gradient(180deg,#0b1f3a_0%,#081426_58%,#07111f_100%)] shadow-modal"
           >
             <div className="flex items-center justify-between pr-3">
               <div className="flex-1 min-w-0">
                 <BrandMark />
               </div>
               <button
+                ref={mobileCloseRef}
                 type="button"
                 onClick={onCloseMobile}
-                aria-label="Close navigation menu"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-text-muted transition-colors duration-150 hover:bg-subtle hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+                aria-label={t('nav.closeMenuAriaLabel')}
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-300 transition-colors duration-150 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>

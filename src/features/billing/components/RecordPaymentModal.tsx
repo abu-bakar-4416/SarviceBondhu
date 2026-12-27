@@ -625,7 +625,8 @@ export function RecordPaymentModal({
             <div>
               <Input
                 label={t('billingModule.recordModal.paymentAmountLabel')}
-                type="number"
+                type="text"
+              inputMode="numeric"
                 min={1}
                 step="1"
                 leftAddon="৳"
@@ -635,6 +636,7 @@ export function RecordPaymentModal({
                 required
                 value={values.amount}
                 onChange={(event) => {
+                  resetAttemptIdempotency();
                   const updated = { ...values, amount: event.target.value };
                   setValues(updated);
                   if (errors.amount) {

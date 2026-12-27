@@ -23,6 +23,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
       id,
       required,
       disabled,
+      onChange,
+      inputMode,
       ...props
     },
     ref
@@ -56,7 +58,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
 
         <div
           className={cn(
-            'flex h-10 w-full items-center overflow-hidden rounded-lg border bg-surface transition-all duration-150',
+            'flex min-h-11 w-full items-center overflow-hidden rounded-xl border bg-surface shadow-[inset_0_1px_2px_rgba(8,20,38,0.03)] transition-all duration-150',
             error
               ? 'border-danger-600 focus-within:border-danger-600 focus-within:ring-3 focus-within:ring-danger-600/15'
               : 'border-border-strong focus-within:border-primary-600 focus-within:ring-3 focus-within:ring-primary-600/15',
@@ -74,10 +76,22 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             required={required}
             disabled={disabled}
+            inputMode={inputMode}
+            onChange={(event) => {
+              // Bengali-first UX: accept ০-৯ (and Arabic-Indic) digits in
+              // phone/money fields, storing canonical ASCII digits.
+              const normalized = event.target.value
+                .replace(/[০-৯]/g, (digit) => String('০১২৩৪৫৬৭৮৯'.indexOf(digit)))
+                .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
+              if (normalized !== event.target.value) {
+                event.target.value = normalized;
+              }
+              onChange?.(event);
+            }}
             aria-invalid={Boolean(error) || undefined}
             aria-describedby={describedBy}
             className={cn(
-              'h-full w-full bg-transparent px-3 text-sm text-text-primary placeholder:text-text-muted',
+              'min-h-11 w-full min-w-0 bg-transparent px-3.5 py-2.5 text-base text-text-primary placeholder:text-text-muted sm:text-sm',
               'focus:outline-none disabled:cursor-not-allowed',
               className
             )}

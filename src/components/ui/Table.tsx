@@ -13,7 +13,7 @@ export function Table({
   ...props
 }: TableHTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="w-full overflow-x-auto rounded-xl border border-border-default bg-surface shadow-card">
+    <div className="w-full overflow-x-auto rounded-2xl border border-border-default bg-surface shadow-card">
       <table
         className={cn('w-full border-collapse text-left text-sm', className)}
         {...props}
@@ -31,7 +31,7 @@ export function TableHeader({
 }: HTMLAttributes<HTMLTableSectionElement>) {
   return (
     <thead
-      className={cn('bg-canvas border-b border-border-default', className)}
+      className={cn('sticky top-[72px] z-10 bg-canvas/95 backdrop-blur border-b border-border-default', className)}
       {...props}
     >
       {children}
@@ -58,7 +58,7 @@ export function TableRow({
 }: HTMLAttributes<HTMLTableRowElement>) {
   return (
     <tr
-      className={cn('transition-colors duration-150 hover:bg-canvas', className)}
+      className={cn('transition-colors duration-150 hover:bg-primary-50/55', className)}
       {...props}
     >
       {children}

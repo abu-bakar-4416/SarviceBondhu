@@ -1,18 +1,17 @@
 import { ArrowLeftRight, LogIn, LogOut, Menu, Plus, Wrench } from 'lucide-react';
 import { useAuth } from '../../features/auth/context/AuthContext';
 import { useTranslation } from '../../i18n';
+import { ThemeToggle } from '../theme/ThemeToggle';
 import { Button } from '../ui';
 
 export interface TopbarProps {
   pageTitle: string;
-  pagePath: string;
   onOpenMobileMenu: () => void;
   onNewJobClick: () => void;
 }
 
 export function Topbar({
   pageTitle,
-  pagePath,
   onOpenMobileMenu,
   onNewJobClick,
 }: TopbarProps) {
@@ -50,46 +49,46 @@ export function Topbar({
     .join('') || 'SB';
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between gap-3 border-b border-border-default bg-surface px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-30 flex min-h-[72px] shrink-0 items-center justify-between gap-3 border-b border-border-default/80 bg-surface/88 px-4 py-2 shadow-[0_12px_35px_-30px_rgba(8,20,38,0.55)] backdrop-blur-xl sm:px-6 lg:px-8">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
           aria-label={t('nav.openMenuAriaLabel')}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border-default bg-surface text-text-secondary transition-colors duration-150 hover:bg-canvas hover:text-text-primary md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border-default bg-surface text-text-secondary shadow-xs transition-colors duration-150 hover:bg-canvas hover:text-text-primary md:hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
 
         {/* Mobile brand icon alongside current page title */}
         <div
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary-800 text-white md:hidden"
+          className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-600 to-accent-600 text-white shadow-sm min-[420px]:flex md:hidden"
           aria-hidden="true"
         >
-          <Wrench className="h-4 w-4 stroke-[1.75]" />
+          <Wrench className="h-4.5 w-4.5 stroke-[1.75]" />
         </div>
 
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <h1 className="truncate text-base font-semibold text-text-primary sm:text-lg">
+            <p className="truncate text-base font-semibold text-text-primary sm:text-lg">
               {pageTitle}
-            </h1>
-            <span className="hidden sm:inline-block rounded-md bg-subtle px-2 py-0.5 text-[11px] font-medium text-text-muted">
-              {pagePath}
-            </span>
+            </p>
           </div>
         </div>
       </div>
 
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <ThemeToggle />
         {(!isLive || activeShop?.member_role !== 'technician') && (
           <Button
             variant="primary"
             size="md"
+            aria-label={t('topbar.newJobButton')}
             leftIcon={<Plus className="h-4 w-4 stroke-[2]" aria-hidden="true" />}
             onClick={onNewJobClick}
+            className="px-3 sm:px-4"
           >
-            {t('topbar.newJobButton')}
+            <span className="hidden sm:inline">{t('topbar.newJobButton')}</span>
           </Button>
         )}
 
@@ -114,9 +113,10 @@ export function Topbar({
               <Button
                 variant="secondary"
                 size="sm"
+                aria-label={t('auth.switchShop')}
                 onClick={openShopSwitcher}
                 leftIcon={<ArrowLeftRight className="h-3.5 w-3.5" aria-hidden="true" />}
-                className="hidden md:inline-flex"
+                className="px-2.5 md:px-3.5"
               >
                 {t('auth.switchShop')}
               </Button>
@@ -125,6 +125,7 @@ export function Topbar({
             <Button
               variant="ghost"
               size="sm"
+              aria-label={t('auth.signOut')}
               onClick={() => void signOut()}
               leftIcon={<LogOut className="h-3.5 w-3.5" aria-hidden="true" />}
             >
@@ -153,6 +154,7 @@ export function Topbar({
             <Button
               variant="secondary"
               size="sm"
+              aria-label={t('auth.openAuthPreview')}
               onClick={() => openAuthScreen('login')}
               leftIcon={<LogIn className="h-3.5 w-3.5" aria-hidden="true" />}
             >

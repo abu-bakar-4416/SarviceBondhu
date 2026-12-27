@@ -126,29 +126,30 @@ export function mapRpcError(error: { code?: string; message?: string }): {
   message: string;
 } {
   const sqlState = error.code ?? '';
-  const msg = error.message ?? 'Database operation failed.';
+  const msg = error.message ?? '';
+  const generic = 'Authentication request could not be completed. Please try again.';
 
   if (sqlState === '42901') {
-    return { status: 429, code: 'RATE_LIMITED', message: msg };
+    return { status: 429, code: 'RATE_LIMITED', message: generic };
   }
   if (sqlState === '22023') {
-    return { status: 400, code: 'VALIDATION_ERROR', message: msg };
+    return { status: 400, code: 'VALIDATION_ERROR', message: generic };
   }
   if (sqlState === 'P0002') {
-    return { status: 404, code: 'ACCOUNT_NOT_FOUND', message: msg };
+    return { status: 404, code: 'ACCOUNT_NOT_FOUND', message: generic };
   }
   if (sqlState === '23505') {
-    return { status: 409, code: 'CONFLICT', message: msg };
+    return { status: 409, code: 'CONFLICT', message: generic };
   }
   if (sqlState === '42501') {
     const lowerMsg = msg.toLowerCase();
     if (lowerMsg.includes('already been consumed')) {
-      return { status: 409, code: 'OTP_ALREADY_USED', message: msg };
+      return { status: 409, code: 'OTP_ALREADY_USED', message: 'This verification code has already been used. Request a new code.' };
     }
     if (lowerMsg.includes('otp has expired')) {
-      return { status: 410, code: 'OTP_EXPIRED', message: msg };
+      return { status: 410, code: 'OTP_EXPIRED', message: 'This verification code has expired. Request a new code.' };
     }
-    return { status: 403, code: 'UNAUTHORIZED', message: msg };
+    return { status: 403, code: 'UNAUTHORIZED', message: generic };
   }
 
   return { status: 500, code: 'INTERNAL_ERROR', message: 'Authentication request failed.' };

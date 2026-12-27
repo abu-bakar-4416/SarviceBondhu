@@ -37,19 +37,19 @@ export function KpiSummaryGrid({ metrics }: KpiSummaryGridProps) {
 
   return (
     <section aria-label={t('dashboard.kpis.ariaLabel')}>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {metrics.map((metric) => {
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {metrics.map((metric, index) => {
           const Icon = metricIconMap[metric.id];
 
           return (
-            <Card key={metric.id} className="p-5">
+            <Card key={metric.id} className="sb-card-hover sb-rise-in group relative overflow-hidden p-4 sm:p-5" style={{ animationDelay: `${Math.min(index, 3) * 45}ms` }}>
               <div className="flex items-start justify-between gap-3">
-                <p className="text-[13px] font-medium leading-5 text-text-secondary">
+                <p className="min-h-10 text-[13px] font-medium leading-5 text-text-secondary sm:min-h-0">
                   {metric.label}
                 </p>
                 <span
                   className={cn(
-                    'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border',
+                    'flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border shadow-xs transition-transform duration-200 group-hover:scale-105',
                     iconToneClasses[metric.tone]
                   )}
                   aria-hidden="true"
@@ -58,7 +58,7 @@ export function KpiSummaryGrid({ metrics }: KpiSummaryGridProps) {
                 </span>
               </div>
 
-              <p className="mt-3 text-[26px] font-bold leading-8 tracking-tight text-text-primary tabular-nums">
+              <p className="mt-3 break-words text-[22px] font-bold leading-8 tracking-tight text-text-primary tabular-nums sm:text-[26px]">
                 {metric.value}
               </p>
 

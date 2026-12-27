@@ -1,8 +1,8 @@
 # ServiceBondhu — Production Database Architecture & ERD Design
 
 > **সংস্করণ:** v1.0 (Production-Ready Architecture Blueprint)  
-> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](file:///home/abubakar/meramot/docs/MVP_BUSINESS_RULES.md)  
-> **সংশ্লিষ্ট নথিসমূহ:** [TECHNICAL_ARCHITECTURE.md](file:///home/abubakar/meramot/docs/TECHNICAL_ARCHITECTURE.md), [PRODUCT_REQUIREMENTS.md](file:///home/abubakar/meramot/docs/PRODUCT_REQUIREMENTS.md), [USER_FLOWS.md](file:///home/abubakar/meramot/docs/USER_FLOWS.md), [PROJECT_OVERVIEW.md](file:///home/abubakar/meramot/docs/PROJECT_OVERVIEW.md)  
+> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](MVP_BUSINESS_RULES.md)  
+> **সংশ্লিষ্ট নথিসমূহ:** [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md), [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md), [USER_FLOWS.md](USER_FLOWS.md), [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md)  
 > **গুরুত্বপূর্ণ সীমাবদ্ধতা:** এটি একটি Database Architecture ও Conceptual Schema স্পেসিফিকেশন। এই নথিতে কোনো SQL Migration, DDL স্টেটমেন্ট বা কোড তৈরি করা হয়নি।
 
 ---
@@ -33,7 +33,7 @@
 
 ## ৩. Entity List
 
-[TECHNICAL_ARCHITECTURE.md](file:///home/abubakar/meramot/docs/TECHNICAL_ARCHITECTURE.md)-এ চিহ্নিত ১৬টি কোর এনটিটিকে যাচাই করে **২১টি সুসংগঠিত টেবিলে** রূপ দেওয়া হয়েছে। যৌথভাবে থাকা কিছু এনটিটিকে দায়িত্বের স্বচ্ছতার জন্য আলাদা টেবিলে ভাগ করা হয়েছে এবং ৪টি নতুন সহায়ক এনটিটি যুক্ত করা হয়েছে:
+[TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md)-এ চিহ্নিত ১৬টি কোর এনটিটিকে যাচাই করে **২১টি সুসংগঠিত টেবিলে** রূপ দেওয়া হয়েছে। যৌথভাবে থাকা কিছু এনটিটিকে দায়িত্বের স্বচ্ছতার জন্য আলাদা টেবিলে ভাগ করা হয়েছে এবং ৪টি নতুন সহায়ক এনটিটি যুক্ত করা হয়েছে:
 
 | ক্রম | Table Name | শ্রেণি / উৎস | কেন এই টেবিল প্রয়োজন |
 |---|---|---|---|

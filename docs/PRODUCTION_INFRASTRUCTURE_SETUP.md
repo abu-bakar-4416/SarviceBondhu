@@ -14,7 +14,7 @@
 1. Sign in to the Supabase Dashboard using your organization account.
 2. Create a new project:
    - **Recommended Database Region for Bangladesh:** **`ap-south-1` (Mumbai)** *(lowest round-trip latency from Dhaka)* or **`ap-southeast-1` (Singapore)** *(strong regional fallback)*.
-   - **Database Version:** PostgreSQL `17` (matching `db.major_version: 17` in [supabase/config.jsonc](file:///home/abubakar/meramot/supabase/config.jsonc)).
+   - **Database Version:** PostgreSQL `17` (matching `db.major_version: 17` in [supabase/config.jsonc](../supabase/config.jsonc)).
    - Generate and store the database password in your team password manager (never in source files).
 
 ### 1.2 API & Schema Exposure Settings
@@ -42,7 +42,7 @@ In **Supabase Dashboard -> Authentication -> Providers & Settings**:
   - **Redirect URLs:** Add exact allowed Vercel origins (`https://<your-vercel-project>.vercel.app/**`, and later custom domain).
 
 ### 1.4 Database Migrations (`0001`–`0012`)
-Migrations are ordered sequentially in [supabase/migrations/](file:///home/abubakar/meramot/supabase/migrations):
+Migrations are ordered sequentially in [supabase/migrations/](../supabase/migrations):
 ```bash
 npx supabase login
 npx supabase link --project-ref <YOUR_PROJECT_REF>
@@ -58,7 +58,7 @@ npx supabase db push
 - Remember append-only audit tables (`audit_logs`, `job_status_history`, `job_technician_history`, `job_work_notes`, `bill_correction_history`) cannot be hard-deleted due to immutability triggers (`trg_*_immutable` / `trg_*_prevent_hard_delete`). Monitor database storage metrics accordingly.
 
 ### 1.6 Edge Function Secrets & Deployment
-Deploy all 4 functions in [supabase/functions/](file:///home/abubakar/meramot/supabase/functions):
+Deploy all 4 functions in [supabase/functions/](../supabase/functions):
 - `request-otp`
 - `verify-otp`
 - `complete-account-setup`
@@ -78,7 +78,7 @@ npx supabase secrets set \
   SMS_SENDER_ID="ServiceBondhu" \
   SMS_TIMEOUT_MS="8000"
 ```
-Deploy preserving `--no-verify-jwt` (matching [supabase/config.jsonc](file:///home/abubakar/meramot/supabase/config.jsonc), because callers authenticate or verify OTP prior to obtaining a JWT):
+Deploy preserving `--no-verify-jwt` (matching [supabase/config.jsonc](../supabase/config.jsonc), because callers authenticate or verify OTP prior to obtaining a JWT):
 ```bash
 npx supabase functions deploy request-otp --no-verify-jwt
 npx supabase functions deploy verify-otp --no-verify-jwt
@@ -90,11 +90,11 @@ npx supabase functions deploy accept-staff-invitation --no-verify-jwt
 
 ## 2. Vercel Hosting Setup Instructions
 
-Repository configuration is prepared in [vercel.json](file:///home/abubakar/meramot/vercel.json).
+Repository configuration is prepared in [vercel.json](../vercel.json).
 
 ### 2.1 Vercel Project Settings *(Requires User Account Access)*
 1. Import the repository in Vercel.
-2. Confirm build settings (also encoded in [vercel.json](file:///home/abubakar/meramot/vercel.json)):
+2. Confirm build settings (also encoded in [vercel.json](../vercel.json)):
    - **Framework Preset:** `Vite`
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
@@ -106,7 +106,7 @@ Repository configuration is prepared in [vercel.json](file:///home/abubakar/mera
    - Add that exact origin to Supabase `ALLOWED_ORIGINS` and Supabase Auth **Site URL / Redirect URLs**.
    - Later, when adding a custom domain (`app.yourdomain.com`), attach DNS on Vercel, enable automatic HTTPS redirect, update `ALLOWED_ORIGINS` (can temporarily include both subdomain and custom domain during cutover), and update Supabase Auth URLs.
 
-### 2.2 Prepared Routing, Security & Caching Policies ([vercel.json](file:///home/abubakar/meramot/vercel.json))
+### 2.2 Prepared Routing, Security & Caching Policies ([vercel.json](../vercel.json))
 - **SPA Fallback:** Rewrites `/((?!assets/).*)` -> `/index.html` so deep links (e.g. `/accept-invite`) load the SPA cleanly while nonexistent hashed `/assets/*` files fail cleanly as 404 instead of serving HTML.
 - **Security Headers on `/(.*)`:**
   - `Strict-Transport-Security: max-age=31536000; includeSubDomains`
@@ -124,7 +124,7 @@ Repository configuration is prepared in [vercel.json](file:///home/abubakar/mera
 
 ## 3. SMS Provider Compatibility Specification (`generic_http`)
 
-Inspected directly from [smsAdapter.ts](file:///home/abubakar/meramot/supabase/functions/_shared/smsAdapter.ts), [env.ts](file:///home/abubakar/meramot/supabase/functions/_shared/env.ts), and [request-otp/index.ts](file:///home/abubakar/meramot/supabase/functions/request-otp/index.ts).
+Inspected directly from [smsAdapter.ts](../supabase/functions/_shared/smsAdapter.ts), [env.ts](../supabase/functions/_shared/env.ts), and [request-otp/index.ts](../supabase/functions/request-otp/index.ts).
 
 | Property | Exact Specification |
 | --- | --- |
@@ -140,7 +140,7 @@ Inspected directly from [smsAdapter.ts](file:///home/abubakar/meramot/supabase/f
 
 **Important Provider Compatibility Check:**
 - Many Bangladesh SMS gateways accept either query-string APIs or provider-specific JSON field names (e.g., `api_key`, `msisdn`, `sms`, `csms_id`).
-- If your chosen Bangladesh provider does **not** natively accept the `generic_http` JSON body and header scheme above (or requires an intermediary webhook), add a dedicated carrier class implementing `SmsProviderAdapter` inside [smsAdapter.ts](file:///home/abubakar/meramot/supabase/functions/_shared/smsAdapter.ts) before deploying Edge Functions.
+- If your chosen Bangladesh provider does **not** natively accept the `generic_http` JSON body and header scheme above (or requires an intermediary webhook), add a dedicated carrier class implementing `SmsProviderAdapter` inside [smsAdapter.ts](../supabase/functions/_shared/smsAdapter.ts) before deploying Edge Functions.
 - `SMS_PROVIDER=console` / `mock` **explicitly throws** when `APP_ENV=production` or `DENO_DEPLOYMENT_ID` is set.
 
 ---

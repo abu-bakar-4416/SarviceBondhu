@@ -82,6 +82,10 @@ Deno.serve(async (req: Request) => {
     const consumeImmediately = body.consumeImmediately === true;
     const adminClient = createAdminClient(config);
 
+    if (typedPurpose === 'staff_invitation' && !invitationId) {
+      return jsonError(req, allowedOrigins, 400, 'VALIDATION_ERROR', 'Staff invitation ID is required.');
+    }
+
     if (typedPurpose === 'staff_invitation' && invitationId) {
       const { data: invite, error: invError } = await adminClient
         .from('staff_invitations')

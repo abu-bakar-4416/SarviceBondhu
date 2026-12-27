@@ -1,7 +1,7 @@
 # ServiceBondhu — Product Requirements Document (PRD)
 
 > **সংস্করণ:** v2.0 (Aligned with Final MVP Business Rules)  
-> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](file:///home/abubakar/meramot/docs/MVP_BUSINESS_RULES.md)  
+> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](MVP_BUSINESS_RULES.md)  
 > **মূলনীতি:** অপ্রয়োজনীয় জটিলতা ছাড়া বাংলাদেশের সার্ভিসিং ব্যবসার বাস্তব চাহিদা অনুযায়ী নির্ভুল, নিরাপদ ও অডিটযোগ্য Multi-Tenant SaaS প্রোডাক্ট স্পেসিফিকেশন।
 
 ---

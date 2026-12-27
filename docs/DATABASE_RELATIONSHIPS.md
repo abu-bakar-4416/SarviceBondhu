@@ -1,7 +1,7 @@
 # ServiceBondhu — Database Relationships & Multi-Tenant Integrity
 
-> **Schema Reference:** [DATABASE_SCHEMA.md](file:///home/abubakar/meramot/docs/DATABASE_SCHEMA.md)  
-> **Migrations:** [0002](file:///home/abubakar/meramot/supabase/migrations/0002_users_otp_organizations_and_members.sql) · [0003](file:///home/abubakar/meramot/supabase/migrations/0003_customers_and_appliances.sql) · [0004](file:///home/abubakar/meramot/supabase/migrations/0004_service_jobs_technicians_and_history.sql) · [0005](file:///home/abubakar/meramot/supabase/migrations/0005_billing_payments_corrections_and_refunds.sql) · [0006](file:///home/abubakar/meramot/supabase/migrations/0006_support_access_and_audit_logs.sql)
+> **Schema Reference:** [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)  
+> **Migrations:** [0002](../supabase/migrations/0002_users_otp_organizations_and_members.sql) · [0003](../supabase/migrations/0003_customers_and_appliances.sql) · [0004](../supabase/migrations/0004_service_jobs_technicians_and_history.sql) · [0005](../supabase/migrations/0005_billing_payments_corrections_and_refunds.sql) · [0006](../supabase/migrations/0006_support_access_and_audit_logs.sql)
 
 ---
 

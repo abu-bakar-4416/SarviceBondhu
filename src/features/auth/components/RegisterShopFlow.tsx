@@ -216,7 +216,7 @@ export function RegisterShopFlow() {
             onChange={(e) => setShopName(e.target.value)}
             required
             error={fieldErrors.shopName}
-            className="h-11 sm:h-10"
+            
           />
 
           <Input
@@ -225,7 +225,7 @@ export function RegisterShopFlow() {
             onChange={(e) => setOwnerName(e.target.value)}
             required
             error={fieldErrors.ownerName}
-            className="h-11 sm:h-10"
+            
           />
 
           <Input
@@ -238,7 +238,7 @@ export function RegisterShopFlow() {
             autoComplete="tel-national"
             required
             error={fieldErrors.mobileNumber}
-            className="h-11 sm:h-10 tabular-nums"
+            className="tabular-nums"
           />
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -246,7 +246,7 @@ export function RegisterShopFlow() {
               label={t('auth.areaLabel')}
               value={area}
               onChange={(e) => setArea(e.target.value)}
-              className="h-11 sm:h-10"
+              
             />
             <Input
               label={t('auth.shopPhoneLabel')}
@@ -255,7 +255,7 @@ export function RegisterShopFlow() {
               onChange={(e) => setShopPhoneInput(e.target.value)}
               inputMode="tel"
               error={fieldErrors.shopPhone}
-              className="h-11 sm:h-10 tabular-nums"
+              className="tabular-nums"
             />
           </div>
 
@@ -263,7 +263,7 @@ export function RegisterShopFlow() {
             label={t('auth.addressLabel')}
             value={address}
             onChange={(e) => setAddress(e.target.value)}
-            className="h-11 sm:h-10"
+            
           />
 
           <Button

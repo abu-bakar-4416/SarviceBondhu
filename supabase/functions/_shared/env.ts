@@ -51,9 +51,15 @@ export async function getServerConfig(): Promise<ServerAuthConfig> {
   const supabaseAnonKey = requireEnv('SUPABASE_ANON_KEY');
   const supabaseServiceRoleKey = requireEnv('SUPABASE_SERVICE_ROLE_KEY');
 
-  const isProduction =
-    Boolean(Deno.env.get('DENO_DEPLOYMENT_ID')) ||
-    Deno.env.get('APP_ENV')?.trim().toLowerCase() === 'production';
+  const appEnv = Deno.env.get('APP_ENV')?.trim().toLowerCase() ?? '';
+  const supabaseHostname = (() => {
+    try { return new URL(supabaseUrl).hostname; } catch { return ''; }
+  })();
+  const isLocalSupabase = ['localhost', '127.0.0.1', '::1'].includes(supabaseHostname);
+  if (!isLocalSupabase && appEnv !== 'production') {
+    throw new Error('APP_ENV=production is required when using a non-local Supabase project.');
+  }
+  const isProduction = !isLocalSupabase || appEnv === 'production';
 
   const explicitProofSecret = Deno.env.get('OTP_PROOF_SECRET')?.trim() ?? '';
   if (isProduction && explicitProofSecret.length < 32) {
@@ -71,17 +77,40 @@ export async function getServerConfig(): Promise<ServerAuthConfig> {
     : 8000;
 
   const rawOrigins = Deno.env.get('ALLOWED_ORIGINS')?.trim() ?? '';
+  if (isProduction && !rawOrigins) {
+    throw new Error('ALLOWED_ORIGINS must be set to the production HTTPS origin(s).');
+  }
   const allowedOrigins = rawOrigins
     ? rawOrigins.split(',').map((item) => item.trim()).filter(Boolean)
     : DEFAULT_ALLOWED_ORIGINS;
+  if (isProduction && allowedOrigins.some((origin) => !origin.startsWith('https://'))) {
+    throw new Error('ALLOWED_ORIGINS must contain only HTTPS origins in production.');
+  }
+
+  const smsProvider = (Deno.env.get('SMS_PROVIDER')?.trim() || 'console').toLowerCase();
+  const smsGatewayUrl = Deno.env.get('SMS_GATEWAY_URL')?.trim() ?? Deno.env.get('SMS_WEBHOOK_URL')?.trim() ?? '';
+  if (isProduction) {
+    if (smsProvider === 'console' || smsProvider === 'mock') {
+      throw new Error('A live SMS_PROVIDER is required in production.');
+    }
+    if (!smsGatewayUrl.startsWith('https://')) {
+      throw new Error('SMS_GATEWAY_URL must be an HTTPS URL in production.');
+    }
+    if (!(Deno.env.get('SMS_GATEWAY_API_KEY')?.trim() || Deno.env.get('SMS_WEBHOOK_SECRET')?.trim())) {
+      throw new Error('SMS gateway credentials must be configured in production.');
+    }
+    if (!Deno.env.get('SMS_SENDER_ID')?.trim()) {
+      throw new Error('SMS_SENDER_ID must be configured in production.');
+    }
+  }
 
   return {
     supabaseUrl,
     supabaseAnonKey,
     supabaseServiceRoleKey,
     otpProofSecret,
-    smsProvider: (Deno.env.get('SMS_PROVIDER')?.trim() || 'console').toLowerCase(),
-    smsGatewayUrl: Deno.env.get('SMS_GATEWAY_URL')?.trim() ?? Deno.env.get('SMS_WEBHOOK_URL')?.trim() ?? '',
+    smsProvider,
+    smsGatewayUrl,
     smsGatewayApiKey: Deno.env.get('SMS_GATEWAY_API_KEY')?.trim() ?? '',
     smsGatewayAuthHeader: Deno.env.get('SMS_GATEWAY_AUTH_HEADER')?.trim() || 'Authorization',
     smsGatewayAuthScheme: Deno.env.get('SMS_GATEWAY_AUTH_SCHEME')?.trim() || 'Bearer',

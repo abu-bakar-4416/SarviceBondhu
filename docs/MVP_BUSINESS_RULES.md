@@ -2,7 +2,7 @@
 
 > **নথির সংস্করণ:** v2.0 (Final MVP Specification)  
 > **স্ট্যাটাস:** Business Rules Finalized (Design, Database, API ও Development-এর মূল রেফারেন্স)  
-> **প্রস্তুতের ভিত্তি:** চূড়ান্তকৃত ব্যবসায়িক সিদ্ধান্তসমূহ (Steps 2–3) এবং বিদ্যমান প্রজেক্ট ডকুমেন্টেশন ([PROJECT_OVERVIEW.md](file:///home/abubakar/meramot/docs/PROJECT_OVERVIEW.md), [PRODUCT_REQUIREMENTS.md](file:///home/abubakar/meramot/docs/PRODUCT_REQUIREMENTS.md), [USER_FLOWS.md](file:///home/abubakar/meramot/docs/USER_FLOWS.md), [TECHNICAL_ARCHITECTURE.md](file:///home/abubakar/meramot/docs/TECHNICAL_ARCHITECTURE.md), [UI_UX_GUIDELINES.md](file:///home/abubakar/meramot/docs/UI_UX_GUIDELINES.md), [DESIGN_SYSTEM.md](file:///home/abubakar/meramot/docs/DESIGN_SYSTEM.md)) পর্যালোচনা।  
+> **প্রস্তুতের ভিত্তি:** চূড়ান্তকৃত ব্যবসায়িক সিদ্ধান্তসমূহ (Steps 2–3) এবং বিদ্যমান প্রজেক্ট ডকুমেন্টেশন ([PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md), [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md), [USER_FLOWS.md](USER_FLOWS.md), [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md), [UI_UX_GUIDELINES.md](UI_UX_GUIDELINES.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)) পর্যালোচনা।  
 > **নোট:** চূড়ান্ত সিদ্ধান্তগুলোর সাথে সামঞ্জস্য রেখে প্রয়োজনীয় অপারেশনাল ও অ্যাকাউন্টিং নিয়মাবলি সুস্পষ্ট **Assumption** হিসেবে চিহ্নিত করা হয়েছে।
 
 ---
@@ -526,4 +526,4 @@ MVP-তে নিচের ফিচারগুলো রাখা হচ্ছ
   - *Shop Deactivation ও Owner Password:* Deactivated Shop-এ প্রবেশ সম্পূর্ণ বন্ধ (অন্য Active Shop চালু থাকবে) এবং ৮+ অক্ষর + Secure Hash + Mobile OTP নীতি চূড়ান্ত হয়েছে।
   - *Advance Refund (Cancel ও No Charge), Support Access (সর্বোচ্চ ১ ঘণ্টা) ও Predefined Reasons:* সবগুলো স্পষ্টভাবে নির্ধারিত হয়েছে।
 - **পরবর্তী ধাপে যেসব বিদ্যমান ডকুমেন্ট আপডেট করতে হবে (ভবিষ্যতে আলাদা টাস্কে):**
-  - [PROJECT_OVERVIEW.md](file:///home/abubakar/meramot/docs/PROJECT_OVERVIEW.md), [PRODUCT_REQUIREMENTS.md](file:///home/abubakar/meramot/docs/PRODUCT_REQUIREMENTS.md), [USER_FLOWS.md](file:///home/abubakar/meramot/docs/USER_FLOWS.md), [TECHNICAL_ARCHITECTURE.md](file:///home/abubakar/meramot/docs/TECHNICAL_ARCHITECTURE.md), [UI_UX_GUIDELINES.md](file:///home/abubakar/meramot/docs/UI_UX_GUIDELINES.md) এবং [DESIGN_SYSTEM.md](file:///home/abubakar/meramot/docs/DESIGN_SYSTEM.md) — এই ফাইলগুলোর স্ক্রিন, পারমিশন ম্যাট্রিক্স, ডেটা মডেল ও ব্যাজগুলো এই `MVP_BUSINESS_RULES.md` v2.0 অনুযায়ী হালনাগাদ করতে হবে।
+  - [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md), [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md), [USER_FLOWS.md](USER_FLOWS.md), [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md), [UI_UX_GUIDELINES.md](UI_UX_GUIDELINES.md) এবং [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) — এই ফাইলগুলোর স্ক্রিন, পারমিশন ম্যাট্রিক্স, ডেটা মডেল ও ব্যাজগুলো এই `MVP_BUSINESS_RULES.md` v2.0 অনুযায়ী হালনাগাদ করতে হবে।

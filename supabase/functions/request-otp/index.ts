@@ -74,24 +74,15 @@ Deno.serve(async (req: Request) => {
     // Pre-validate eligibility before generating/consuming OTP rate-limit slots or SMS credits
     if (typedPurpose === 'staff_invitation') {
       const invitationId = typeof body.invitationId === 'string' ? body.invitationId.trim() : undefined;
-      if (body.invitationId !== undefined && (!invitationId || !isValidUuid(invitationId))) {
-        return jsonError(req, allowedOrigins, 400, 'VALIDATION_ERROR', 'Invalid staff invitation ID.');
+      if (!invitationId || !isValidUuid(invitationId)) {
+        return jsonError(req, allowedOrigins, 400, 'VALIDATION_ERROR', 'Valid staff invitation ID is required.');
       }
 
-      let query = adminClient
+      const query = adminClient
         .from('staff_invitations')
-        .select('id, status, expires_at, organization_id, organizations!inner(status)')
-        .eq('mobile_number', mobileNumber)
-        .order('created_at', { ascending: false })
+        .select('id, mobile_number, status, expires_at, organization_id, organizations!inner(status)')
+        .eq('id', invitationId)
         .limit(1);
-
-      if (invitationId) {
-        query = adminClient
-          .from('staff_invitations')
-          .select('id, mobile_number, status, expires_at, organization_id, organizations!inner(status)')
-          .eq('id', invitationId)
-          .limit(1);
-      }
 
       const { data: invites, error: invError } = await query;
       if (invError) {
@@ -137,13 +128,18 @@ Deno.serve(async (req: Request) => {
     } else {
       const existingUser = await findPublicUserByMobile(adminClient, mobileNumber);
 
-      if (typedPurpose === 'password_reset') {
-        if (!existingUser) {
-          return jsonError(req, allowedOrigins, 404, 'ACCOUNT_NOT_FOUND', 'No registered account found for this mobile number.');
-        }
-        if (existingUser.status === 'suspended') {
-          return jsonError(req, allowedOrigins, 403, 'ACCOUNT_DISABLED', 'This user account is suspended.');
-        }
+      if (typedPurpose === 'password_reset' && (!existingUser || existingUser.status === 'suspended')) {
+        // Generic success-shaped response prevents account enumeration. No OTP
+        // is created or sent for unknown/suspended numbers.
+        return jsonResponse(req, allowedOrigins, 200, {
+          success: true,
+          purpose: typedPurpose,
+          maskedMobile: maskMobile(mobileNumber),
+          expiresAt: new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000).toISOString(),
+          ttlMinutes: OTP_TTL_MINUTES,
+          cooldownSeconds: COOLDOWN_SECONDS,
+          correlationId: crypto.randomUUID(),
+        });
       } else if (typedPurpose === 'owner_registration' && existingUser && existingUser.status !== 'active') {
         return jsonError(
           req,
@@ -191,8 +187,15 @@ Deno.serve(async (req: Request) => {
         correlationId,
       });
     } catch (smsErr) {
+      // The OTP never reached the user, so invalidate it immediately instead
+      // of trapping the user behind the resend cooldown.
+      await adminClient
+        .from('otp_verifications')
+        .delete()
+        .eq('id', row.otp_id)
+        .is('consumed_at', null);
       const errorMessage = smsErr instanceof SmsDeliveryError
-        ? 'Failed to deliver OTP SMS. Please retry after the cooldown window.'
+        ? 'Failed to deliver OTP SMS. Please try again.'
         : 'SMS delivery service unavailable.';
       return jsonError(req, allowedOrigins, 502, 'SMS_DELIVERY_FAILED', errorMessage, {
         correlationId,

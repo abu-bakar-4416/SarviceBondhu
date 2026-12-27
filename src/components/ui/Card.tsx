@@ -14,7 +14,7 @@ export function Card({
   return (
     <div
       className={cn(
-        'rounded-xl border border-border-default bg-surface shadow-card',
+        'rounded-2xl border border-border-default/90 bg-surface shadow-card transition-[box-shadow,border-color] duration-200',
         padded && 'p-5 sm:p-6',
         className
       )}
@@ -96,7 +96,7 @@ export function CardFooter({
   return (
     <div
       className={cn(
-        'flex items-center justify-end gap-3 border-t border-border-default bg-canvas/60 px-5 py-3.5 sm:px-6 rounded-b-xl',
+        'flex flex-wrap items-center justify-end gap-3 border-t border-border-default bg-canvas/60 px-5 py-3.5 sm:px-6 rounded-b-2xl',
         className
       )}
       {...props}

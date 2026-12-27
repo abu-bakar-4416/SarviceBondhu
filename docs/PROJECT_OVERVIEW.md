@@ -2,7 +2,7 @@
 
 > **অবস্থা:** Aligned Product & Architecture Specification (v2.0)  
 > **প্রজেক্টের ধরন:** Multi-Tenant B2B SaaS Web Application (ভবিষ্যতে PWA এবং Android App)  
-> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](file:///home/abubakar/meramot/docs/MVP_BUSINESS_RULES.md)
+> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](MVP_BUSINESS_RULES.md)
 
 ---
 
@@ -97,10 +97,10 @@ ServiceBondhu প্রথম সংস্করণ থেকেই **Multi-Tena
 ## ৭. ডকুমেন্টেশন সূচি (Documentation Index)
 
 প্রজেক্টের চূড়ান্ত স্পেসিফিকেশন হিসেবে `docs/` ফোল্ডারে নিচের ডকুমেন্টগুলো রয়েছে:
-1. [MVP_BUSINESS_RULES.md](file:///home/abubakar/meramot/docs/MVP_BUSINESS_RULES.md) — **প্রধান Business Rules Source of Truth** (২৯টি সেকশনে চূড়ান্ত নিয়ম, ফর্মুলা ও Validation)
-2. [PROJECT_OVERVIEW.md](file:///home/abubakar/meramot/docs/PROJECT_OVERVIEW.md) — প্রজেক্ট ভিশন, Multi-Tenant SaaS কাঠামো, ৪টি রোল ও MVP Scope
-3. [PRODUCT_REQUIREMENTS.md](file:///home/abubakar/meramot/docs/PRODUCT_REQUIREMENTS.md) — বিস্তারিত Functional Requirements, Permissions Matrix, Screen Specs ও Security Requirements
-4. [USER_FLOWS.md](file:///home/abubakar/meramot/docs/USER_FLOWS.md) — ১৭টি বিস্তারিত End-to-End User Journey (Actor, Preconditions, Steps, Alternative & Error Cases)
-5. [TECHNICAL_ARCHITECTURE.md](file:///home/abubakar/meramot/docs/TECHNICAL_ARCHITECTURE.md) — টেক স্ট্যাক, Multi-Shop Auth, RLS, Entity ও Relationship আর্কিটেকচার এবং Audit Trail
-6. [UI_UX_GUIDELINES.md](file:///home/abubakar/meramot/docs/UI_UX_GUIDELINES.md) — Shop Context, Role-based Navigation, Approval/Refund UX, বাংলা/ইংরেজি কনটেন্ট ও রেসপন্সিভ নির্দেশিকা
-7. [DESIGN_SYSTEM.md](file:///home/abubakar/meramot/docs/DESIGN_SYSTEM.md) — কালার, টাইপোগ্রাফি, বাটন, ফর্ম, টেবিল, স্ট্যাটাস ব্যাজ, ডায়ালগ, ড্রয়ার, অ্যালার্ট ও রেসপন্সিভ সিস্টেম
+1. [MVP_BUSINESS_RULES.md](MVP_BUSINESS_RULES.md) — **প্রধান Business Rules Source of Truth** (২৯টি সেকশনে চূড়ান্ত নিয়ম, ফর্মুলা ও Validation)
+2. [PROJECT_OVERVIEW.md](PROJECT_OVERVIEW.md) — প্রজেক্ট ভিশন, Multi-Tenant SaaS কাঠামো, ৪টি রোল ও MVP Scope
+3. [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md) — বিস্তারিত Functional Requirements, Permissions Matrix, Screen Specs ও Security Requirements
+4. [USER_FLOWS.md](USER_FLOWS.md) — ১৭টি বিস্তারিত End-to-End User Journey (Actor, Preconditions, Steps, Alternative & Error Cases)
+5. [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) — টেক স্ট্যাক, Multi-Shop Auth, RLS, Entity ও Relationship আর্কিটেকচার এবং Audit Trail
+6. [UI_UX_GUIDELINES.md](UI_UX_GUIDELINES.md) — Shop Context, Role-based Navigation, Approval/Refund UX, বাংলা/ইংরেজি কনটেন্ট ও রেসপন্সিভ নির্দেশিকা
+7. [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) — কালার, টাইপোগ্রাফি, বাটন, ফর্ম, টেবিল, স্ট্যাটাস ব্যাজ, ডায়ালগ, ড্রয়ার, অ্যালার্ট ও রেসপন্সিভ সিস্টেম

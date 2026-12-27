@@ -629,7 +629,7 @@ export function BillingPage({
                 else onDismissNotice?.();
               }}
               aria-label={t('billingModule.notices.dismiss')}
-              className="inline-flex h-6 w-6 items-center justify-center rounded-md hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-primary-600"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-primary-600"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>

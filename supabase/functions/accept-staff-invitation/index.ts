@@ -115,19 +115,11 @@ Deno.serve(async (req: Request) => {
         );
       }
 
-      if (existingUser.password_set_at === null) {
-        // Account existed without an initial password (e.g., Super Admin pre-created); require >= 8 char password now
+      const needsPasswordSetup = existingUser.password_set_at === null;
+      if (needsPasswordSetup) {
         const pwError = validatePasswordStrength(body.password);
         if (pwError) {
           return jsonError(req, allowedOrigins, 400, 'VALIDATION_ERROR', pwError);
-        }
-
-        const { error: updateErr } = await adminClient.auth.admin.updateUserById(existingUser.id, {
-          password: body.password as string,
-          phone_confirm: true,
-        });
-        if (updateErr) {
-          return jsonError(req, allowedOrigins, 500, 'INTERNAL_ERROR', `Failed to set account password: ${updateErr.message}`);
         }
       } else {
         const ownership = await verifyExistingUserOwnership(
@@ -153,7 +145,17 @@ Deno.serve(async (req: Request) => {
         return jsonError(req, allowedOrigins, mapped.status, mapped.code, mapped.message);
       }
 
-      if (existingUser.password_set_at === null) {
+      if (needsPasswordSetup) {
+        // Invitation + OTP are already consumed above, so this proof cannot
+        // be replayed to change the password again.
+        const { error: updateErr } = await adminClient.auth.admin.updateUserById(existingUser.id, {
+          password: String(body.password),
+          phone_confirm: true,
+        });
+        if (updateErr) {
+          console.error('[accept-staff-invitation] password update failed after invitation acceptance');
+          return jsonError(req, allowedOrigins, 500, 'INTERNAL_ERROR', 'Invitation accepted, but the password could not be set. Please use password reset to finish setup.');
+        }
         await adminClient.rpc('rpc_record_password_setup', {
           p_user_id: existingUser.id,
           p_otp_id: null,

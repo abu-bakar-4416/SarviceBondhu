@@ -103,6 +103,7 @@ export interface LiveOrganizationProfile {
   id: string;
   shopName: string;
   phone: string;
+  email: string;
   area: string;
   address: string;
   invoiceFooterNote: string;
@@ -117,6 +118,8 @@ export interface LiveOrganizationProfile {
 export interface UpdateShopProfilePayload {
   shopName: string;
   phone: string;
+  email?: string;
+  logoUrl?: string | null;
   area: string;
   address: string;
   invoiceFooterNote?: string;
@@ -153,7 +156,7 @@ export async function fetchLiveOrganizationProfile(
   const { data, error } = await client
     .from('organizations')
     .select(
-      'id, name, phone, address, area, logo_url, invoice_footer_note, status, subscription_plan, subscription_status, updated_at'
+      'id, name, phone, email, address, area, logo_url, invoice_footer_note, status, subscription_plan, subscription_status, updated_at'
     )
     .eq('id', organizationId)
     .maybeSingle();
@@ -169,6 +172,7 @@ export async function fetchLiveOrganizationProfile(
     id: data.id,
     shopName: data.name,
     phone: data.phone,
+    email: data.email ?? '',
     area: data.area ?? '',
     address: data.address ?? '',
     invoiceFooterNote: data.invoice_footer_note ?? '',
@@ -199,7 +203,8 @@ export async function updateLiveOrganizationProfile(
     p_phone: payload.phone.trim(),
     p_address: payload.address.trim() || null,
     p_area: payload.area.trim() || null,
-    p_logo_url: null,
+    p_logo_url: payload.logoUrl ?? null,
+    p_email: payload.email?.trim() || null,
     p_invoice_footer_note: payload.invoiceFooterNote?.trim() || null,
   });
 

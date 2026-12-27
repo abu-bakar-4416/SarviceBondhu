@@ -1,8 +1,8 @@
 # ServiceBondhu — PostgreSQL Database Schema
 
-> **Source of Truth Migrations:** [supabase/migrations/](file:///home/abubakar/meramot/supabase/migrations) (`0001`–`0010`)  
-> **Architecture Blueprint:** [DATABASE_DESIGN.md](file:///home/abubakar/meramot/docs/DATABASE_DESIGN.md)  
-> **TypeScript Contract:** [database.types.ts](file:///home/abubakar/meramot/src/types/database.types.ts)
+> **Source of Truth Migrations:** [supabase/migrations/](../supabase/migrations) (`0001`–`0010`)  
+> **Architecture Blueprint:** [DATABASE_DESIGN.md](DATABASE_DESIGN.md)  
+> **TypeScript Contract:** [database.types.ts](../src/types/database.types.ts)
 
 ---
 

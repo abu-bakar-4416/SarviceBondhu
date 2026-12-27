@@ -192,14 +192,19 @@ async function invokeAuthEdgeFunction<TResponse>(
   }
 
   let response: Response;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
   try {
     response = await fetchFn(`${env.supabaseUrl}/functions/v1/${functionName}`, {
       method: 'POST',
       headers,
       body: JSON.stringify(payload),
+      signal: controller.signal,
     });
   } catch {
-    throw new AuthApiError('NETWORK_ERROR', 'Network request failed.', 0);
+    throw new AuthApiError('NETWORK_ERROR', 'Network request failed or timed out.', 0);
+  } finally {
+    clearTimeout(timeout);
   }
 
   let parsed: Record<string, unknown> | null = null;

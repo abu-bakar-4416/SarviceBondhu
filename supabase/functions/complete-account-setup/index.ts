@@ -101,14 +101,9 @@ Deno.serve(async (req: Request) => {
         return jsonError(req, allowedOrigins, 400, 'VALIDATION_ERROR', pwError);
       }
 
-      const { error: authUpdateErr } = await adminClient.auth.admin.updateUserById(existingUser.id, {
-        password: candidatePassword as string,
-        phone_confirm: true,
-      });
-      if (authUpdateErr) {
-        return jsonError(req, allowedOrigins, 500, 'INTERNAL_ERROR', `Failed to update auth credentials: ${authUpdateErr.message}`);
-      }
-
+      // Consume the OTP first. This is fail-closed: a replayed proof can
+      // never change the password twice. If the auth update then fails, the
+      // user simply requests a fresh OTP.
       const { error: rpcError } = await adminClient.rpc('rpc_record_password_setup', {
         p_user_id: existingUser.id,
         p_otp_id: proof.otpId,
@@ -116,6 +111,15 @@ Deno.serve(async (req: Request) => {
       if (rpcError) {
         const mapped = mapRpcError(rpcError);
         return jsonError(req, allowedOrigins, mapped.status, mapped.code, mapped.message);
+      }
+
+      const { error: authUpdateErr } = await adminClient.auth.admin.updateUserById(existingUser.id, {
+        password: String(candidatePassword),
+        phone_confirm: true,
+      });
+      if (authUpdateErr) {
+        console.error('[complete-account-setup] password update failed after OTP consumption');
+        return jsonError(req, allowedOrigins, 500, 'INTERNAL_ERROR', 'Password could not be updated. Please request a new verification code and try again.');
       }
 
       return jsonResponse(req, allowedOrigins, 200, {
@@ -145,7 +149,10 @@ Deno.serve(async (req: Request) => {
 
     const address = typeof body.address === 'string' ? body.address.trim() || null : null;
     const area = typeof body.area === 'string' ? body.area.trim() || null : null;
-    const email = typeof body.email === 'string' ? body.email.trim() || null : null;
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() || null : null;
+    if (email && (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+      return jsonError(req, allowedOrigins, 400, 'VALIDATION_ERROR', 'Valid email address is required.');
+    }
 
     if (existingUser) {
       if (existingUser.status !== 'active') {
@@ -211,7 +218,7 @@ Deno.serve(async (req: Request) => {
       phone: toE164BdMobile(mobileNumber),
       phone_confirm: true,
       password: body.password as string,
-      ...(email ? { email, email_confirm: true } : {}),
+      ...(email ? { email, email_confirm: false } : {}),
       user_metadata: { full_name: fullName },
     });
 

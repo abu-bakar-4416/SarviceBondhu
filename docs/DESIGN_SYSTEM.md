@@ -1,7 +1,7 @@
 # ServiceBondhu — Design System Specification
 
 > **সংস্করণ:** v2.0 (Aligned with Final MVP Business Rules)  
-> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](file:///home/abubakar/meramot/docs/MVP_BUSINESS_RULES.md)  
+> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](MVP_BUSINESS_RULES.md)  
 > **ভিত্তি:** Stripe-এর মতো পরিচ্ছন্ন ড্যাশবোর্ড কাঠামো এবং Linear-এর মতো সূক্ষ্ম বর্ডার, পরিষ্কার টাইপোগ্রাফি ও শান্ত রঙের ব্যবহার।  
 > **স্টাইল সিস্টেম:** Tailwind CSS টোকেন ও ইউটিলিটির সাথে সরাসরি সামঞ্জস্যপূর্ণ।
 

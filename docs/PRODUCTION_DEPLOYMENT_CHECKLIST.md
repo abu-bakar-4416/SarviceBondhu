@@ -10,7 +10,7 @@ Follow steps strictly in order during controlled production rollout. Do **not** 
 - [ ] Record browser-safe credentials only (`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`). Never export `SUPABASE_SERVICE_ROLE_KEY` into frontend build settings.
 - [ ] Confirm production custom domain (e.g., `app.yourdomain.com`) and select static hosting provider (Cloudflare Pages / Vercel / Netlify).
 - [ ] Confirm Bangladesh SMS provider credentials (`SMS_GATEWAY_URL`, `SMS_GATEWAY_API_KEY`, approved `SMS_SENDER_ID`) and verify BTRC registration/template rules.
-  - [ ] *If carrier does not use the standard JSON POST + Bearer header in [smsAdapter.ts](file:///home/abubakar/meramot/supabase/functions/_shared/smsAdapter.ts), implement and unit-test a dedicated `SmsProviderAdapter` class first.*
+  - [ ] *If carrier does not use the standard JSON POST + Bearer header in [smsAdapter.ts](../supabase/functions/_shared/smsAdapter.ts), implement and unit-test a dedicated `SmsProviderAdapter` class first.*
 
 ---
 
@@ -56,7 +56,7 @@ Follow steps strictly in order during controlled production rollout. Do **not** 
     SMS_TIMEOUT_MS="8000" \
     ALLOWED_ORIGINS="https://<your-production-domain>"
   ```
-- [ ] Deploy all 4 auth Edge Functions with `--no-verify-jwt` (matching [supabase/config.jsonc](file:///home/abubakar/meramot/supabase/config.jsonc)):
+- [ ] Deploy all 4 auth Edge Functions with `--no-verify-jwt` (matching [supabase/config.jsonc](../supabase/config.jsonc)):
   ```bash
   npx supabase functions deploy request-otp --no-verify-jwt
   npx supabase functions deploy verify-otp --no-verify-jwt
@@ -99,7 +99,7 @@ Follow steps strictly in order during controlled production rollout. Do **not** 
 - [ ] Enable CDN/WAF rate limiting on `/functions/v1/*` and `/auth/v1/*` endpoints to reinforce in-isolate Edge IP throttling.
 - [ ] Configure log alerts for Supabase Edge Function `5xx`, `RATE_LIMITED`, and `SMS_DELIVERY_FAILED` events, plus Postgres CPU/connection thresholds.
 - [ ] Configure external uptime monitoring for `https://<your-production-domain>` and Edge Function health.
-- [ ] Confirm rollback owners and procedures from [DEPLOYMENT_GUIDE.md](file:///home/abubakar/meramot/docs/DEPLOYMENT_GUIDE.md).
+- [ ] Confirm rollback owners and procedures from [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md).
 
 ---
 

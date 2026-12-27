@@ -93,6 +93,9 @@ class GenericHttpSmsAdapter implements SmsProviderAdapter {
   }
 
   async sendOtpSms(params: SendOtpSmsParams): Promise<SmsDeliveryResult> {
+    if (this.config.isProduction && !this.config.smsGatewayUrl.startsWith('https://')) {
+      throw new SmsDeliveryError(this.name, 'SMS gateway URL must use HTTPS in production.');
+    }
     if (!this.config.smsGatewayUrl) {
       throw new SmsDeliveryError(
         this.name,

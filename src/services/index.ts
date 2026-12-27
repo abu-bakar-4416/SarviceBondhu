@@ -1,6 +1,7 @@
 export {
   getSupabaseClient,
   isSupabaseConfigured,
+  isProductionConfigMissing,
   supabase,
 } from './supabaseClient';
 export {

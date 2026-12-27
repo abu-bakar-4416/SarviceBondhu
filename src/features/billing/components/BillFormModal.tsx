@@ -311,7 +311,8 @@ export function BillFormModal({
           {billType === 'simple' ? (
             <Input
               label={t('billingModule.live.billModal.totalAmountLabel')}
-              type="number"
+              type="text"
+              inputMode="numeric"
               min={0}
               step="1"
               leftAddon="৳"
@@ -323,7 +324,8 @@ export function BillFormModal({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <Input
                 label={t('billingModule.live.billModal.serviceChargeLabel')}
-                type="number"
+                type="text"
+              inputMode="numeric"
                 min={0}
                 step="1"
                 leftAddon="৳"
@@ -333,7 +335,8 @@ export function BillFormModal({
               />
               <Input
                 label={t('billingModule.live.billModal.partsCostLabel')}
-                type="number"
+                type="text"
+              inputMode="numeric"
                 min={0}
                 step="1"
                 leftAddon="৳"
@@ -343,7 +346,8 @@ export function BillFormModal({
               />
               <Input
                 label={t('billingModule.live.billModal.fixedDiscountLabel')}
-                type="number"
+                type="text"
+              inputMode="numeric"
                 min={0}
                 step="1"
                 leftAddon="৳"

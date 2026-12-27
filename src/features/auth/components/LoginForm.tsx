@@ -80,7 +80,7 @@ export function LoginForm() {
           autoComplete="tel-national"
           required
           error={mobileError ?? undefined}
-          className="h-11 sm:h-10 tabular-nums"
+          className="tabular-nums"
         />
 
         <PasswordField

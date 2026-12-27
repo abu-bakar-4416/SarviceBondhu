@@ -12,6 +12,7 @@ import type { Session } from '@supabase/supabase-js';
 import {
   fetchAuthenticatedUserAndShops,
   isSupabaseConfigured,
+  isProductionConfigMissing,
   resolveAuthErrorMessage,
   signOutCurrentUser,
   supabase,
@@ -66,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (isSupabaseConfigured) {
       return 'auth';
     }
-    return initialUrlScreen ? 'auth' : 'demo';
+    return initialUrlScreen || isProductionConfigMissing ? 'auth' : 'demo';
   });
 
   const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
@@ -96,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setShops([]);
         setActiveShop(null);
         setShopsError(null);
-        setWorkspaceMode((prev) => (prev === 'demo' && !isSupabaseConfigured ? 'demo' : 'auth'));
+        setWorkspaceMode((prev) => (prev === 'demo' && !isSupabaseConfigured && !isProductionConfigMissing ? 'demo' : 'auth'));
         setAuthLoading(false);
         return;
       }
@@ -167,8 +168,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setWorkspaceMode('auth');
       });
 
-    const { data: authListener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: authListener } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (!mounted) return;
+      if (event === 'TOKEN_REFRESHED') {
+        setSession(nextSession);
+        return;
+      }
       void loadShopsForSession(nextSession);
     });
 
@@ -188,6 +193,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const enterDemoWorkspace = useCallback(() => {
+    if (isProductionConfigMissing) return;
     setWorkspaceMode('demo');
     resetUrlToWorkspaceRoot();
   }, []);

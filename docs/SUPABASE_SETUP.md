@@ -1,9 +1,9 @@
 # ServiceBondhu — Supabase Setup Guide
 
-> **Client Configuration:** [supabaseClient.ts](file:///home/abubakar/meramot/src/services/supabaseClient.ts)  
-> **TypeScript Types:** [database.types.ts](file:///home/abubakar/meramot/src/types/database.types.ts)  
-> **Environment Template:** [.env.example](file:///home/abubakar/meramot/.env.example)  
-> **Production Deployment Guide:** [DEPLOYMENT_GUIDE.md](file:///home/abubakar/meramot/docs/DEPLOYMENT_GUIDE.md) for production secrets, Edge Function deployment, hosting, backups, and smoke verification.
+> **Client Configuration:** [supabaseClient.ts](../src/services/supabaseClient.ts)  
+> **TypeScript Types:** [database.types.ts](../src/types/database.types.ts)  
+> **Environment Template:** [.env.example](../.env.example)  
+> **Production Deployment Guide:** [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) for production secrets, Edge Function deployment, hosting, backups, and smoke verification.
 
 ---
 
@@ -27,7 +27,7 @@
    VITE_SUPABASE_ANON_KEY=your-supabase-anon-or-publishable-key
    ```
 3. **Security Rules:**
-   - `.env.local` is excluded from Git via [.gitignore](file:///home/abubakar/meramot/.gitignore). Never commit real keys.
+   - `.env.local` is excluded from Git via [.gitignore](../.gitignore). Never commit real keys.
    - **Never** place `SUPABASE_SERVICE_ROLE_KEY` or any secret key in `.env.local` or any `VITE_*` variable; Vite bundles all `VITE_*` variables into public browser assets.
    - Leave `.env.local` unconfigured if you only want to run the existing mock-data frontend preview (`isSupabaseConfigured` evaluates to `false` safely).
 
@@ -44,7 +44,7 @@ npx supabase start   # Starts local Postgres, Auth, and PostgREST (or add --excl
 npx supabase db reset --yes  # Applies migrations 0001..0012 cleanly from scratch
 ```
 
-> **Installed CLI in this repo:** `supabase` CLI (`3.8.0`) is installed as a project devDependency (`./node_modules/.bin/supabase`) and initialized with [supabase/config.jsonc](file:///home/abubakar/meramot/supabase/config.jsonc) targeting PostgreSQL `17`. When Docker is active and `/var/run/docker.sock` is accessible, the core local stack (including `edge-runtime`) can be started via:
+> **Installed CLI in this repo:** `supabase` CLI (`3.8.0`) is installed as a project devDependency (`./node_modules/.bin/supabase`) and initialized with [supabase/config.jsonc](../supabase/config.jsonc) targeting PostgreSQL `17`. When Docker is active and `/var/run/docker.sock` is accessible, the core local stack (including `edge-runtime`) can be started via:
 > ```bash
 > ./node_modules/.bin/supabase start --exclude logflare,vector,imgproxy,realtime,storage-api,mailpit,studio,postgres-meta,supavisor
 > ```
@@ -74,18 +74,18 @@ npm run build
 npm run dev
 ```
 
-In code, import from [src/services/index.ts](file:///home/abubakar/meramot/src/services/index.ts):
+In code, import from [src/services/index.ts](../src/services/index.ts):
 - `isSupabaseConfigured` — safely checks whether public Supabase env vars are set.
-- `supabase` — `SupabaseClient<Database> | null` (typed with [database.types.ts](file:///home/abubakar/meramot/src/types/database.types.ts)).
+- `supabase` — `SupabaseClient<Database> | null` (typed with [database.types.ts](../src/types/database.types.ts)).
 - `getSupabaseClient()` — throws an explicit setup message if called before `.env.local` is configured.
 
 ---
 
 ## 5. Authentication Edge Functions & Backend Tests (Phase 2)
 
-Server-only Edge Functions live under [supabase/functions/](file:///home/abubakar/meramot/supabase/functions) (`request-otp`, `verify-otp`, `complete-account-setup`, `accept-staff-invitation`):
+Server-only Edge Functions live under [supabase/functions/](../supabase/functions) (`request-otp`, `verify-otp`, `complete-account-setup`, `accept-staff-invitation`):
 
-1. Configure server-only Edge secrets using [supabase/functions/.env.example](file:///home/abubakar/meramot/supabase/functions/.env.example) as reference (`supabase secrets set ...` in production, or `--env-file` locally; never place `SUPABASE_SERVICE_ROLE_KEY`, `OTP_PROOF_SECRET`, or `SMS_*` in `.env.local` or `VITE_*`).
+1. Configure server-only Edge secrets using [supabase/functions/.env.example](../supabase/functions/.env.example) as reference (`supabase secrets set ...` in production, or `--env-file` locally; never place `SUPABASE_SERVICE_ROLE_KEY`, `OTP_PROOF_SECRET`, or `SMS_*` in `.env.local` or `VITE_*`).
 2. Run unit, i18n, and Auth UI tests:
    ```bash
    npm run test:i18n
@@ -97,4 +97,4 @@ Server-only Edge Functions live under [supabase/functions/](file:///home/abubaka
    npx supabase functions serve --no-verify-jwt --env-file <local-test-env>
    npm run test:auth-e2e
    ```
-4. See [AUTH_BACKEND.md](file:///home/abubakar/meramot/docs/AUTH_BACKEND.md) for endpoint payloads, HMAC OTP proof verification, Auth UI workspace transition, and SMS gateway adapter details.
+4. See [AUTH_BACKEND.md](AUTH_BACKEND.md) for endpoint payloads, HMAC OTP proof verification, Auth UI workspace transition, and SMS gateway adapter details.

@@ -16,7 +16,7 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    'bg-primary-600 text-white hover:bg-primary-700 active:bg-primary-800 border border-transparent shadow-xs',
+    'bg-gradient-to-br from-primary-600 to-primary-800 text-white hover:from-primary-700 hover:to-primary-900 active:from-primary-700 active:to-primary-900 border border-primary-700/20 shadow-[0_10px_24px_-12px_rgba(29,99,216,0.75)]',
   secondary:
     'bg-surface text-text-primary border border-border-strong hover:bg-canvas active:bg-subtle shadow-xs',
   ghost:
@@ -26,9 +26,9 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
-  md: 'h-10 px-4 text-sm gap-2 rounded-lg',
-  lg: 'h-11 px-5 text-sm gap-2 rounded-lg',
+  sm: 'min-h-10 px-3.5 py-2 text-xs gap-1.5 rounded-xl',
+  md: 'min-h-11 px-4 py-2.5 text-sm gap-2 rounded-xl',
+  lg: 'min-h-12 px-5 py-3 text-sm gap-2 rounded-xl',
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
@@ -57,7 +57,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={isDisabled}
         aria-busy={loading || undefined}
         className={cn(
-          'inline-flex items-center justify-center font-medium transition-colors duration-150 select-none',
+          'inline-flex items-center justify-center font-semibold transition-all duration-150 select-none active:scale-[0.985]',
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600',
           'disabled:opacity-50 disabled:cursor-not-allowed',
           variantClasses[variant],

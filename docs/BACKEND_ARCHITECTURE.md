@@ -1,8 +1,8 @@
 # ServiceBondhu — Backend Architecture
 
-> **Migrations:** [supabase/migrations/](file:///home/abubakar/meramot/supabase/migrations) (`0001`–`0010`)  
-> **Frontend Client:** [supabaseClient.ts](file:///home/abubakar/meramot/src/services/supabaseClient.ts)  
-> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](file:///home/abubakar/meramot/docs/MVP_BUSINESS_RULES.md)
+> **Migrations:** [supabase/migrations/](../supabase/migrations) (`0001`–`0010`)  
+> **Frontend Client:** [supabaseClient.ts](../src/services/supabaseClient.ts)  
+> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](MVP_BUSINESS_RULES.md)
 
 ---
 
@@ -48,7 +48,7 @@ ServiceBondhu uses a **Database-First Multi-Tenant Architecture** powered by Sup
 
 ## 4. Frontend Client Boundary (Current Phase)
 
-- **Client Configuration:** [supabaseClient.ts](file:///home/abubakar/meramot/src/services/supabaseClient.ts) reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (or `VITE_SUPABASE_PUBLISHABLE_KEY`).
+- **Client Configuration:** [supabaseClient.ts](../src/services/supabaseClient.ts) reads `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` (or `VITE_SUPABASE_PUBLISHABLE_KEY`).
 - **Key Isolation:** Only the public anon/publishable key is used in browser code. `service_role` keys are restricted to future Edge Functions and server scripts.
 - **Graceful Local Preview:** When `.env.local` is not configured, `isSupabaseConfigured` is `false` and `supabase` is `null`, keeping all 8 completed mock-data frontend modules functional without errors.
 
@@ -72,4 +72,4 @@ Validated against local **PostgreSQL 17.12** via **Supabase CLI `3.8.0`** (`supa
   - Only core database/Auth/PostgREST/Kong/Edge-Runtime services were used locally; Studio, Storage, Realtime, and Mailpit were excluded during local validation.
   - Multi-role workflows beyond Owner/Technician onboarding & auth flows (e.g., Manager approval flows and Super Admin `rpc_audited_support_read` end-to-end HTTP flows) remain verified structurally via schema/grant/advisor inspection rather than live browser sessions.
 
-> For Phase 2 Authentication Edge Functions and SMS Adapter details, see [AUTH_BACKEND.md](file:///home/abubakar/meramot/docs/AUTH_BACKEND.md).
+> For Phase 2 Authentication Edge Functions and SMS Adapter details, see [AUTH_BACKEND.md](AUTH_BACKEND.md).

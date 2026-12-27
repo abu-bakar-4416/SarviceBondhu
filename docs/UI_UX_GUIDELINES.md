@@ -1,7 +1,7 @@
 # ServiceBondhu — UI/UX Design Guidelines
 
 > **সংস্করণ:** v2.0 (Aligned with Final MVP Business Rules)  
-> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](file:///home/abubakar/meramot/docs/MVP_BUSINESS_RULES.md)  
+> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](MVP_BUSINESS_RULES.md)  
 > **ডিজাইন প্রেরণা:** Linear, Stripe Dashboard এবং আধুনিক B2B SaaS Admin Panels  
 > **মূল লক্ষ্য:** প্রিমিয়াম, শান্ত এবং ভুল-প্রতিরোধী ইন্টারফেস—যা বাংলাদেশের সার্ভিসিং ব্যবসার মালিক, ম্যানেজার ও টেকনিশিয়ানরা ন্যূনতম প্রশিক্ষণেই নিরাপদে ব্যবহার করতে পারবেন।
 

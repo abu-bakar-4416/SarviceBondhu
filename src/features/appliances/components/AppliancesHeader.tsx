@@ -23,9 +23,9 @@ export function AppliancesHeader({
     <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
       <div className="min-w-0 space-y-1.5">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h2 className="text-2xl font-semibold leading-8 tracking-tight text-text-primary">
+          <h1 className="text-2xl font-semibold leading-8 tracking-tight text-text-primary">
             {t('appliancesModule.header.title')}
-          </h2>
+          </h1>
           <Badge variant="neutral" className="tabular-nums">
             {t('appliancesModule.header.count', {
               count: formatNumber(totalCount),

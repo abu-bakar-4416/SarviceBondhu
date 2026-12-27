@@ -194,7 +194,7 @@ export function ForgotPasswordFlow() {
             autoComplete="tel-national"
             required
             error={fieldErrors.mobileNumber}
-            className="h-11 sm:h-10 tabular-nums"
+            className="tabular-nums"
           />
 
           <Button

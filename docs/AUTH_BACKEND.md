@@ -1,8 +1,8 @@
 # ServiceBondhu — Authentication Backend Architecture (Phase 2)
 
-> **Edge Functions:** [supabase/functions/](file:///home/abubakar/meramot/supabase/functions)  
-> **Database Auth & Staff RPCs:** [0008_auth_shop_and_staff_rpcs.sql](file:///home/abubakar/meramot/supabase/migrations/0008_auth_shop_and_staff_rpcs.sql)  
-> **Schema & Auth Rules:** [0002_users_otp_organizations_and_members.sql](file:///home/abubakar/meramot/supabase/migrations/0002_users_otp_organizations_and_members.sql), [MVP_BUSINESS_RULES.md](file:///home/abubakar/meramot/docs/MVP_BUSINESS_RULES.md)
+> **Edge Functions:** [supabase/functions/](../supabase/functions)  
+> **Database Auth & Staff RPCs:** [0008_auth_shop_and_staff_rpcs.sql](../supabase/migrations/0008_auth_shop_and_staff_rpcs.sql)  
+> **Schema & Auth Rules:** [0002_users_otp_organizations_and_members.sql](../supabase/migrations/0002_users_otp_organizations_and_members.sql), [MVP_BUSINESS_RULES.md](MVP_BUSINESS_RULES.md)
 
 ---
 
@@ -22,10 +22,10 @@ ServiceBondhu combines **Supabase Auth** (`auth.users` phone + password sessions
 
 | Function | Endpoint (`POST`) | Purpose | Backing PostgreSQL RPCs |
 |---|---|---|---|
-| [request-otp](file:///home/abubakar/meramot/supabase/functions/request-otp/index.ts) | `/functions/v1/request-otp` | Validates mobile, purpose (`owner_registration`, `staff_invitation`, `password_reset`), account/invite eligibility, stores bcrypt-hashed 6-digit OTP, dispatches SMS | `rpc_request_otp` |
-| [verify-otp](file:///home/abubakar/meramot/supabase/functions/verify-otp/index.ts) | `/functions/v1/verify-otp` | Verifies OTP code via DB row lock (`FOR UPDATE`), tracks failed attempts, returns signed `verificationToken`, `accountExists`, and `requiresPasswordSetup` | `rpc_verify_otp` |
-| [complete-account-setup](file:///home/abubakar/meramot/supabase/functions/complete-account-setup/index.ts) | `/functions/v1/complete-account-setup` | Handles `owner_registration` (new user creation or verified existing user) and `password_reset` (Forgot Password + Super-Admin initial password setup) | `rpc_register_shop_owner`, `rpc_record_password_setup` |
-| [accept-staff-invitation](file:///home/abubakar/meramot/supabase/functions/accept-staff-invitation/index.ts) | `/functions/v1/accept-staff-invitation` | Validates pending unexpired `staff_invitations`, verifies proof token, provisions auth user or verifies existing user, assigns shop role & `can_collect_payment` | `rpc_accept_staff_invite`, `rpc_record_password_setup` |
+| [request-otp](../supabase/functions/request-otp/index.ts) | `/functions/v1/request-otp` | Validates mobile, purpose (`owner_registration`, `staff_invitation`, `password_reset`), account/invite eligibility, stores bcrypt-hashed 6-digit OTP, dispatches SMS | `rpc_request_otp` |
+| [verify-otp](../supabase/functions/verify-otp/index.ts) | `/functions/v1/verify-otp` | Verifies OTP code via DB row lock (`FOR UPDATE`), tracks failed attempts, returns signed `verificationToken`, `accountExists`, and `requiresPasswordSetup` | `rpc_verify_otp` |
+| [complete-account-setup](../supabase/functions/complete-account-setup/index.ts) | `/functions/v1/complete-account-setup` | Handles `owner_registration` (new user creation or verified existing user) and `password_reset` (Forgot Password + Super-Admin initial password setup) | `rpc_register_shop_owner`, `rpc_record_password_setup` |
+| [accept-staff-invitation](../supabase/functions/accept-staff-invitation/index.ts) | `/functions/v1/accept-staff-invitation` | Validates pending unexpired `staff_invitations`, verifies proof token, provisions auth user or verifies existing user, assigns shop role & `can_collect_payment` | `rpc_accept_staff_invite`, `rpc_record_password_setup` |
 
 ### Phone Login & GoTrue Configuration Note
 - GoTrue (`supabase/config.jsonc`) enables `auth.sms.enabled = true`, `auth.sms.enable_confirmations = true`, and `auth.minimum_password_length = 8` so `signInWithPassword({ phone: "+8801XXXXXXXXX", password })` works while unverified direct `auth.signUp({ phone })` calls cannot obtain an active verified session.
@@ -35,7 +35,7 @@ ServiceBondhu combines **Supabase Auth** (`auth.users` phone + password sessions
 
 ## 3. Provider-Independent SMS Delivery Adapter
 
-Implemented in [smsAdapter.ts](file:///home/abubakar/meramot/supabase/functions/_shared/smsAdapter.ts):
+Implemented in [smsAdapter.ts](../supabase/functions/_shared/smsAdapter.ts):
 
 - **Adapter Interface (`SmsProviderAdapter`):** Accepts `{ toLocalMobile, toE164, otpCode, purpose, ttlMinutes, correlationId }` and returns `{ delivered, provider, messageId }`.
 - **`SMS_PROVIDER=console` (Default Local Mode):**
@@ -58,7 +58,7 @@ Implemented in [smsAdapter.ts](file:///home/abubakar/meramot/supabase/functions/
 2. **Production Secrets (`supabase secrets set`):** Configure `OTP_PROOF_SECRET` (>= 32 random chars), `SMS_PROVIDER=generic_http`, `SMS_GATEWAY_URL`, `SMS_GATEWAY_API_KEY`, `SMS_SENDER_ID`, and production `ALLOWED_ORIGINS` before deploying Edge Functions.
 3. **Auth Login Lockout Hook / Edge Wrapper:** `public.users` defines `failed_login_attempts` and `locked_until` columns (cleared by `rpc_record_password_setup`), while direct `signInWithPassword` relies on Supabase Auth rate limits unless a future password-login Edge proxy or GoTrue hook increments `failed_login_attempts`.
 4. **Frontend Auth UI & Safe Demo Transition (Phase 3B):**
-   - Implemented under [src/features/auth/](file:///home/abubakar/meramot/src/features/auth) and [authApi.ts](file:///home/abubakar/meramot/src/services/authApi.ts) supporting Bengali (`bn`, default) and English (`en`) UI screens:
+   - Implemented under [src/features/auth/](../src/features/auth) and [authApi.ts](../src/services/authApi.ts) supporting Bengali (`bn`, default) and English (`en`) UI screens:
      - `/login` (`LoginForm`), `/register` (`RegisterShopFlow`), `/forgot-password` / `?setup=initial` (`ForgotPasswordFlow`), `/accept-invite` (`AcceptInviteFlow`), and `ShopSelectorScreen` (`rpc_get_my_shops()`).
    - **Token & Credential Hygiene:** Passwords, OTP codes, and short-lived HMAC `verificationToken` proofs live strictly in React memory (`useState`) and are never written to `localStorage` or `sessionStorage`. Supabase session management and `signOut()` are delegated to `@supabase/supabase-js` using only public env vars.
    - **Safe Workspace Transition:** When `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are not configured, the app opens the existing mock-data Demo Workspace safely by default while exposing an explicit **Sign In / Account** switch (and `/login`, `/register`, `/forgot-password`, `/accept-invite` routes). When live Supabase env vars are configured, unauthenticated visits open the Auth screens first and enforce `rpc_get_my_shops()` membership resolution after sign-in.

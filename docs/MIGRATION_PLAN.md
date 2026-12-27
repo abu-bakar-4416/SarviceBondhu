@@ -1,15 +1,15 @@
 # ServiceBondhu — SQL Migration Implementation Plan
 
 > **সংস্করণ:** v1.0 (Implementation Roadmap — Pre-SQL Blueprint)  
-> **Database Architecture Source of Truth:** [DATABASE_DESIGN.md](file:///home/abubakar/meramot/docs/DATABASE_DESIGN.md)  
-> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](file:///home/abubakar/meramot/docs/MVP_BUSINESS_RULES.md)  
+> **Database Architecture Source of Truth:** [DATABASE_DESIGN.md](DATABASE_DESIGN.md)  
+> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](MVP_BUSINESS_RULES.md)  
 > **গুরুত্বপূর্ণ সীমাবদ্ধতা:** এটি একটি SQL Migration বাস্তবায়ন পরিকল্পনা। এই নথিতে কোনো `.sql` মাইগ্রেশন ফাইল বা DDL কোড তৈরি করা হয়নি।
 
 ---
 
 ## ১. পরিকল্পনা ও মাইগ্রেশন নীতিমালা (Migration Governance & Idempotency)
 
-1. **Zero Business Rule Drift:** কোনো Phase-এ [MVP_BUSINESS_RULES.md](file:///home/abubakar/meramot/docs/MVP_BUSINESS_RULES.md) বা [DATABASE_DESIGN.md](file:///home/abubakar/meramot/docs/DATABASE_DESIGN.md)-এর কোনো নিয়ম পরিবর্তন করা হবে না।
+1. **Zero Business Rule Drift:** কোনো Phase-এ [MVP_BUSINESS_RULES.md](MVP_BUSINESS_RULES.md) বা [DATABASE_DESIGN.md](DATABASE_DESIGN.md)-এর কোনো নিয়ম পরিবর্তন করা হবে না।
 2. **Idempotency ও পুনঃচালনাযোগ্যতা (Re-runnability):**
    - প্রতিটি Migration ফাইল একটি Transaction-এর ভেতরে চলবে যাতে আংশিক ব্যর্থতায় স্বয়ংক্রিয়ভাবে Rollback হয়।
    - Schema, Extension, Table এবং Index তৈরিতে `IF NOT EXISTS` নীতি অনুসরণ করা হবে।

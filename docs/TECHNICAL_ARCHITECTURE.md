@@ -1,7 +1,7 @@
 # ServiceBondhu — Technical Architecture
 
 > **সংস্করণ:** v2.0 (Aligned with Final MVP Business Rules)  
-> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](file:///home/abubakar/meramot/docs/MVP_BUSINESS_RULES.md)  
+> **Business Rules Source of Truth:** [MVP_BUSINESS_RULES.md](MVP_BUSINESS_RULES.md)  
 > **বর্তমান অবস্থা:** Architecture Blueprint (React + Vite + TypeScript + Tailwind CSS ভিত্তিক প্রাথমিক UI ফাউন্ডেশন রয়েছে; Backend, Database Schema এবং API ইন্টিগ্রেশন এখনো তৈরি হয়নি। এই নথিতে কেবল Conceptual Entity ও Relationship সংজ্ঞায়িত করা হয়েছে—কোনো SQL বা Schema কোড নয়।)
 
 ---
@@ -12,7 +12,7 @@
 |---|---|---|
 | **Frontend Framework** | **React 19 + TypeScript** | টাইপ-সেফ UI ডেভেলপমেন্ট, কম বাগ এবং বড় কোডবেস মেইনটেইনেবিলিটি। |
 | **Build Tool** | **Vite** | দ্রুত হট-রিলোড এবং হালকা প্রোডাকশন বান্ডেল, যা বাংলাদেশের ধীর গতির মোবাইল ইন্টারনেটেও দ্রুত লোড হয়। |
-| **Styling & Icons** | **Tailwind CSS + Lucide Icons** | [DESIGN_SYSTEM.md](file:///home/abubakar/meramot/docs/DESIGN_SYSTEM.md)-এর টোকেন ও রেসপন্সিভ ব্রেকপয়েন্ট সামঞ্জস্যপূর্ণভাবে প্রয়োগ। |
+| **Styling & Icons** | **Tailwind CSS + Lucide Icons** | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)-এর টোকেন ও রেসপন্সিভ ব্রেকপয়েন্ট সামঞ্জস্যপূর্ণভাবে প্রয়োগ। |
 | **Backend & Database** | **Supabase (PostgreSQL + Auth + Edge Functions + Storage)** | এন্টারপ্রাইজ PostgreSQL, Row-Level Security (RLS), কেন্দ্রীয় Auth এবং Edge Functions-এর মাধ্যমে নিরাপদ সার্ভার-সাইড বিজনেস লজিক। |
 | **OTP & SMS Integration** | **Supabase Edge Functions + Local SMS Gateway** | Owner Self-Registration, Staff OTP Invitation এবং Password Reset-এর জন্য রেট-লিমিটেড ও সময়-সীমাবদ্ধ OTP যাচাই। |
 | **Future Mobile** | **PWA (Phase 2) ও Android App (Phase 3)** | একই Supabase Backend, RLS ও বিজনেস লজিক শেয়ার করে মোবাইল অ্যাপ তৈরি। |

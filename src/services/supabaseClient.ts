@@ -17,6 +17,10 @@ export const isSupabaseConfigured: boolean = Boolean(
   supabaseUrl && supabasePublicKey
 );
 
+export const isProductionConfigMissing: boolean = Boolean(
+  metaEnv?.PROD && !isSupabaseConfigured
+);
+
 /**
  * Singleton Supabase client initialized only when environment variables exist.
  * Remains `null` in mock-data preview mode without `.env.local` so the UI runs safely.

@@ -325,7 +325,7 @@ export function SettingsPage({
       shopName: liveProfile.shopName,
       cityLabel: liveProfile.area,
       phone: liveProfile.phone,
-      email: '',
+      email: liveProfile.email,
       area: liveProfile.area,
       address: liveProfile.address,
       summaryNote: liveProfile.invoiceFooterNote,
@@ -411,6 +411,8 @@ export function SettingsPage({
         {
           shopName: updated.shopName,
           phone: updated.phone,
+          email: updated.email,
+          logoUrl: liveProfile?.logoUrl ?? null,
           area: updated.area,
           address: updated.address,
           invoiceFooterNote: updated.summaryNote,
@@ -836,9 +838,9 @@ export function SettingsPage({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-2xl font-semibold leading-8 tracking-tight text-text-primary">
+            <h1 className="text-2xl font-semibold leading-8 tracking-tight text-text-primary">
               {t('settings.title')}
-            </h2>
+            </h1>
             <Badge variant="neutral">
               <SettingsIcon className="h-3 w-3" aria-hidden="true" />
               {roleHeaderBadge}
@@ -944,7 +946,7 @@ export function SettingsPage({
               type="button"
               onClick={() => setNotice(null)}
               aria-label={t('common.dismiss')}
-              className="inline-flex h-6 w-6 items-center justify-center rounded-md hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-primary-600"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl hover:bg-white/60 focus-visible:outline-2 focus-visible:outline-primary-600"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
