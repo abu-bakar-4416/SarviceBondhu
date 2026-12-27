@@ -17,8 +17,16 @@ export const isSupabaseConfigured: boolean = Boolean(
   supabaseUrl && supabasePublicKey
 );
 
+/**
+ * Explicit public demo deployment switch. Set `VITE_DEMO_MODE=true` only for a
+ * shareable demo link that must open the mock-data workspace without Supabase.
+ * Real production deployments must leave this unset and configure Supabase.
+ */
+export const isDemoModeEnabled: boolean =
+  metaEnv?.VITE_DEMO_MODE?.trim().toLowerCase() === 'true';
+
 export const isProductionConfigMissing: boolean = Boolean(
-  metaEnv?.PROD && !isSupabaseConfigured
+  metaEnv?.PROD && !isSupabaseConfigured && !isDemoModeEnabled
 );
 
 /**
