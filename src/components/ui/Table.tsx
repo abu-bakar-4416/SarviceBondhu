@@ -13,9 +13,12 @@ export function Table({
   ...props
 }: TableHTMLAttributes<HTMLTableElement>) {
   return (
-    <div className="w-full overflow-x-auto rounded-2xl border border-border-default bg-surface shadow-card">
+    <div className="w-full overflow-x-auto overscroll-x-contain rounded-2xl border border-border-default bg-surface shadow-card">
       <table
-        className={cn('w-full border-collapse text-left text-sm', className)}
+        className={cn(
+          'w-full min-w-[640px] border-collapse text-left text-sm',
+          className
+        )}
         {...props}
       >
         {children}
@@ -31,7 +34,11 @@ export function TableHeader({
 }: HTMLAttributes<HTMLTableSectionElement>) {
   return (
     <thead
-      className={cn('sticky top-[72px] z-10 bg-canvas/95 backdrop-blur border-b border-border-default', className)}
+      // NOTE: no sticky positioning here. The table wrapper uses
+      // overflow-x-auto, which makes it a scroll container; a sticky thead
+      // with a top offset (previously top-[72px] for the app topbar) is
+      // pushed down inside that container and overlaps the first rows.
+      className={cn('bg-subtle/80 border-b border-border-default', className)}
       {...props}
     >
       {children}
@@ -75,7 +82,7 @@ export function TableHead({
     <th
       scope="col"
       className={cn(
-        'px-4 py-3 text-xs font-semibold uppercase tracking-wider text-text-secondary whitespace-nowrap',
+        'px-4 py-3 text-xs font-semibold uppercase tracking-wider text-text-secondary whitespace-nowrap align-middle leading-5',
         className
       )}
       {...props}
@@ -93,7 +100,7 @@ export function TableCell({
   return (
     <td
       className={cn(
-        'px-4 py-3 text-[13px] sm:text-sm font-medium text-text-secondary align-middle',
+        'px-4 py-3 text-[13px] sm:text-sm font-medium text-text-secondary align-middle leading-5 [overflow-wrap:anywhere]',
         className
       )}
       {...props}

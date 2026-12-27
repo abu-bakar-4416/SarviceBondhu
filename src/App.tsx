@@ -416,6 +416,8 @@ export function App() {
   const [linkedJobId, setLinkedJobId] = useState<string | null>(null);
   const [linkedJobApplianceType, setLinkedJobApplianceType] =
     useState<ApplianceType | null>(null);
+  const [linkedApplianceType, setLinkedApplianceType] =
+    useState<ApplianceType | null>(null);
 
   // Clear cross-module navigation, modals & route when leaving Live Mode or switching shop/account
   const liveIdentityKey = isLiveMode
@@ -429,6 +431,7 @@ export function App() {
       setLinkedApplianceId(null);
       setLinkedJobId(null);
       setLinkedJobApplianceType(null);
+      setLinkedApplianceType(null);
       setNewJobModalOpen(false);
       setNewJobPrefill(null);
       navigateToRoute('dashboard', true);
@@ -464,6 +467,11 @@ export function App() {
   const handleNavigateToCategoryJobs = (type: ApplianceType) => {
     setLinkedJobApplianceType(type);
     navigateToRoute('jobs');
+  };
+
+  const handleNavigateToCategoryAppliances = (type: ApplianceType) => {
+    setLinkedApplianceType(type);
+    navigateToRoute('appliances');
   };
 
   const handleQuickAddCustomer = async (payload: {
@@ -991,10 +999,12 @@ export function App() {
         <DashboardPage
           onNewJobClick={() => handleOpenCreateJob(null)}
           onNavigate={navigateToRoute}
-          serviceJobs={isLiveMode ? undefined : serviceJobs}
+          serviceJobs={isLiveMode ? liveServiceJobs : serviceJobs}
           payments={isLiveMode ? undefined : payments}
           customers={isLiveMode ? undefined : customers}
-          appliances={isLiveMode ? undefined : appliances}
+          appliances={isLiveMode ? liveAppliances : appliances}
+          onViewCategoryAppliances={handleNavigateToCategoryAppliances}
+          onViewCategoryJobs={handleNavigateToCategoryJobs}
           isLiveMode={isLiveMode}
           liveDashboard={
             isLiveMode
@@ -1093,6 +1103,8 @@ export function App() {
           onNavigateToCustomer={handleNavigateToCustomer}
           initialApplianceId={linkedApplianceId}
           onInitialApplianceHandled={() => setLinkedApplianceId(null)}
+          initialApplianceType={linkedApplianceType}
+          onInitialApplianceTypeHandled={() => setLinkedApplianceType(null)}
           liveContext={liveContext}
           onRefreshLiveCustomers={isLiveMode ? loadLiveCustomers : undefined}
           serviceJobs={isLiveMode ? liveServiceJobs : serviceJobs}

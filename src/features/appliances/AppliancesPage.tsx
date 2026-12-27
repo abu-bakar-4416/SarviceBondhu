@@ -78,6 +78,9 @@ export interface AppliancesPageProps {
   onAppliancesChange?: Dispatch<SetStateAction<ApplianceRecord[]>>;
   initialApplianceId?: string | null;
   onInitialApplianceHandled?: () => void;
+  /** Category to pre-select when arriving from a Dashboard service section. */
+  initialApplianceType?: ApplianceType | null;
+  onInitialApplianceTypeHandled?: () => void;
   liveContext?: AppliancesLiveContext | null;
   onRefreshLiveCustomers?: () => Promise<void>;
   serviceJobs?: ServiceJobRecord[];
@@ -99,6 +102,8 @@ export function AppliancesPage({
   onAppliancesChange,
   initialApplianceId = null,
   onInitialApplianceHandled,
+  initialApplianceType = null,
+  onInitialApplianceTypeHandled,
   liveContext = null,
   onRefreshLiveCustomers,
   serviceJobs = [],
@@ -239,6 +244,12 @@ export function AppliancesPage({
     setSelectedApplianceId(initialApplianceId);
     onInitialApplianceHandled?.();
   }, [initialApplianceId, onInitialApplianceHandled]);
+
+  useEffect(() => {
+    if (!initialApplianceType) return;
+    setSelectedType(initialApplianceType);
+    onInitialApplianceTypeHandled?.();
+  }, [initialApplianceType, onInitialApplianceTypeHandled]);
 
   const availableBrands = useMemo(() => {
     const brandSet = new Set(appliances.map((a) => a.brand));

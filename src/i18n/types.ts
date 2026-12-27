@@ -248,6 +248,10 @@ export interface TranslationMessages {
         generic: string;
       };
     };
+    myServices: {
+      title: string;
+      subtitle: string;
+    };
     liveRegistry: {
       ariaLabel: string;
       customersLabel: string;

@@ -213,16 +213,18 @@
 /* Dark mode: token overrides keep every module readable without duplicating markup. */
 html.dark {
   color-scheme: dark;
-  --color-canvas: #07111f;
-  --color-surface: #0d1b2e;
-  --color-subtle: #13263f;
-  --color-border-default: #243a55;
-  --color-border-strong: #46617f;
-  --color-text-primary: #f3f7fc;
-  --color-text-secondary: #c3d2e3;
-  --color-text-muted: #9db0c5;
-  --color-primary-50: #102a4d;
-  --color-primary-100: #173a68;
+  /* Lifted surfaces/borders so cards, tables and buttons stay clearly
+     visible instead of sinking into near-black. */
+  --color-canvas: #0a1626;
+  --color-surface: #12233c;
+  --color-subtle: #1a2f4d;
+  --color-border-default: #2e4a6e;
+  --color-border-strong: #55779c;
+  --color-text-primary: #f5f9ff;
+  --color-text-secondary: #d3e0ef;
+  --color-text-muted: #aec2d8;
+  --color-primary-50: #14335e;
+  --color-primary-100: #1d4479;
   --color-accent-50: #07332f;
   --color-success-text: #6ee7b7;
   --color-success-border: #166534;
@@ -269,6 +271,14 @@ html.dark .text-teal-700 { color: #5eead4; }
 html.dark .text-indigo-700 { color: #a5b4fc; }
 html.dark .text-amber-700 { color: #fcd34d; }
 html.dark .text-slate-700 { color: #cbd5e1; }
-html.dark .bg-white\/75 { background-color: rgba(13, 27, 46, 0.82); }
+/* Primary text shades are designed for light surfaces; on dark surfaces
+   they must be lightened or labels/buttons (e.g. “যন্ত্র দেখুন”) vanish. */
+html.dark .text-primary-600 { color: #7db4ff; }
+html.dark .text-primary-700 { color: #93c5fd; }
+html.dark .text-primary-800 { color: #bfdbfe; }
+html.dark .text-primary-900 { color: #dbeafe; }
+html.dark .hover\:text-primary-600:hover { color: #93c5fd; }
+html.dark .hover\:text-primary-800:hover { color: #dbeafe; }
+html.dark .bg-white\/75 { background-color: rgba(18, 35, 60, 0.88); }
 html.dark .hover\:bg-white\/60:hover,
 html.dark .hover\:bg-white\/50:hover { background-color: rgba(255, 255, 255, 0.12); }

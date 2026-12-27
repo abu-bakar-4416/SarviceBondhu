@@ -305,6 +305,10 @@ export const enMessages: TranslationMessages = {
         generic: 'Could not load dashboard summary right now.',
       },
     },
+    myServices: {
+      title: 'My Services',
+      subtitle: 'A separate section for each of your services — AC, fridge, water purifier and more. See appliances and active jobs at a glance; tap to open that service.',
+    },
     liveRegistry: {
       ariaLabel: 'Live shop registry summary',
       customersLabel: 'Total Customers',

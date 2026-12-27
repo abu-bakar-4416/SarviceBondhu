@@ -10,7 +10,11 @@ import { useMemo } from 'react';
 import type { NavRouteId } from '../../components/layout';
 import { Button, Card } from '../../components/ui';
 import { useI18n } from '../../i18n';
-import type { ApplianceRecord } from '../appliances/types/appliance.types';
+import { ApplianceCategorySections } from '../appliances/components/ApplianceCategorySections';
+import type {
+  ApplianceRecord,
+  ApplianceType,
+} from '../appliances/types/appliance.types';
 import type { PaymentRecord } from '../billing/types/billing.types';
 import { computeBillingSummary } from '../billing/utils/billingHelpers';
 import type { CustomerRecord } from '../customers';
@@ -43,6 +47,10 @@ export interface DashboardPageProps {
   businessOverride?: Partial<DashboardBusinessInfo>;
   isLiveMode?: boolean;
   liveDashboard?: LiveDashboardState;
+  /** Open Appliances page filtered to this service category. */
+  onViewCategoryAppliances?: (type: ApplianceType) => void;
+  /** Open Service Jobs page filtered to this service category. */
+  onViewCategoryJobs?: (type: ApplianceType) => void;
 }
 
 export function DashboardPage({
@@ -55,6 +63,8 @@ export function DashboardPage({
   businessOverride,
   isLiveMode = false,
   liveDashboard,
+  onViewCategoryAppliances,
+  onViewCategoryJobs,
 }: DashboardPageProps) {
   const { locale, t, formatCurrency, formatNumber, formatDate } = useI18n();
 
@@ -363,6 +373,26 @@ export function DashboardPage({
   const canCreateJob =
     !isLiveMode || liveSummary?.memberRole !== 'technician';
 
+  // Main dashboard section: one clear section per service/appliance category
+  // (AC, fridge, water purifier, …) so a technician/shop owner sees their own
+  // service immediately on opening the dashboard. Counts come from the shared
+  // appliances/jobs already loaded by App (demo state or live workspace) —
+  // no extra fetch here.
+  const myServicesSection = (
+    <ApplianceCategorySections
+      appliances={appliances ?? []}
+      serviceJobs={serviceJobs ?? []}
+      selectedType="All"
+      heading={t('dashboard.myServices.title')}
+      subheading={t('dashboard.myServices.subtitle')}
+      headingId="dashboard-my-services-heading"
+      onSelectCategory={(type) => {
+        if (type !== 'All') onViewCategoryAppliances?.(type);
+      }}
+      onViewCategoryJobs={onViewCategoryJobs}
+    />
+  );
+
   if (isLiveMode) {
     return (
       <div className="space-y-6">
@@ -431,6 +461,8 @@ export function DashboardPage({
             )}
 
             <KpiSummaryGrid metrics={liveComputed.kpis} />
+
+            {myServicesSection}
 
             {/* Live Shop Registry Summary Strip (Customers, Appliances, Jobs) */}
             <section aria-label={t('dashboard.liveRegistry.ariaLabel')}>
@@ -530,6 +562,8 @@ export function DashboardPage({
       <DashboardHeader business={business} onNewJobClick={onNewJobClick} />
 
       <KpiSummaryGrid metrics={demoComputed?.kpis ?? []} />
+
+      {myServicesSection}
 
       <JobStatusOverviewCard items={demoStatusBreakdown} />
 

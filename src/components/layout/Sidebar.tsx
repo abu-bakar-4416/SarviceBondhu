@@ -74,7 +74,7 @@ function NavButton({
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
         compact && 'justify-center px-0 lg:justify-start lg:px-3',
         isActive
-          ? 'bg-white text-primary-900 shadow-[0_12px_28px_-18px_rgba(255,255,255,0.75)]'
+          ? 'bg-white text-[#0b1f3a] shadow-[0_12px_28px_-18px_rgba(255,255,255,0.75)]'
           : 'text-slate-200 hover:bg-white/10 hover:text-white'
       )}
     >
