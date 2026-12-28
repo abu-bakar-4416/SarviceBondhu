@@ -144,6 +144,16 @@ export interface TranslationMessages {
   };
   auth: {
     brandSubtitle: string;
+    showcase: {
+      eyebrow: string;
+      headline: string;
+      description: string;
+      benefitJobs: string;
+      benefitBilling: string;
+      benefitWarranty: string;
+      categoriesLabel: string;
+      trustNote: string;
+    };
     configMissingTitle: string;
     configMissingBody: string;
     enterDemoMode: string;
@@ -230,10 +240,25 @@ export interface TranslationMessages {
     defaultCityLabel: string;
     header: {
       welcome: string;
+      eyebrow: string;
       valuePropsAria: string;
       valueJobs: string;
       valueWarranty: string;
       valueBilling: string;
+      viewJobsAction: string;
+      quickActionsAria: string;
+      quickBilling: string;
+      quickCustomers: string;
+      quickTechnicians: string;
+      pulseTitle: string;
+      pulseCompletionLabel: string;
+      pulseCompletionSubtext: string;
+      pulseActiveLabel: string;
+      pulseDueLabel: string;
+      pulseCustomersLabel: string;
+      pulseAssignedLabel: string;
+      pulseAppliancesLabel: string;
+      demoPulseNote: string;
     };
     liveStates: {
       refresh: string;

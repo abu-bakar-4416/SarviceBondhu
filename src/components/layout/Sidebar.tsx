@@ -271,6 +271,7 @@ export function Sidebar({
           />
 
           <aside
+            ref={mobilePanelRef}
             role="dialog"
             aria-modal="true"
             aria-label={t('nav.mobileAriaLabel')}

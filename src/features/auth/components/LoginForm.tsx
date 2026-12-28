@@ -117,7 +117,7 @@ export function LoginForm() {
         </Button>
       </form>
 
-      <div className="mt-6 border-t border-border-default pt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className="mt-6 flex flex-col gap-2 border-t border-border-default pt-4">
         <Button
           type="button"
           variant="secondary"

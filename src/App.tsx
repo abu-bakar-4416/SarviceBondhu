@@ -151,6 +151,21 @@ function routeHash(route: NavRouteId): string {
   return `#${item?.path ?? '/dashboard'}`;
 }
 
+function formatDemoNowLabel(): string {
+  try {
+    const formatted = new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(new Date());
+    return `${formatted} (Just now)`;
+  } catch {
+    return 'Just now';
+  }
+}
+
 export function App() {
   const { t } = useI18n();
   const { workspaceMode, activeShop, refreshSessionAndShops } = useAuth();
@@ -619,7 +634,7 @@ export function App() {
     const billAmount = values.estimatedCharge
       ? Math.max(0, Math.round(Number(values.estimatedCharge)))
       : 0;
-    const nowLabel = '24 Dec 2026, Just now';
+    const nowLabel = formatDemoNowLabel();
 
     const assignmentHistory: JobAssignmentHistoryEntry[] = [];
     if (values.primaryTechnicianId) {
@@ -702,7 +717,7 @@ export function App() {
       isWorkflowException?: boolean;
     }
   ) => {
-    const nowLabel = '24 Dec 2026, Just now';
+    const nowLabel = formatDemoNowLabel();
     let updatedNumber = '';
 
     setServiceJobs((prev) =>
@@ -760,7 +775,7 @@ export function App() {
     primaryTechnicianId: string | null,
     supportingTechnicianIds: string[]
   ) => {
-    const nowLabel = '24 Dec 2026, Just now';
+    const nowLabel = formatDemoNowLabel();
     let updatedNumber = '';
 
     setServiceJobs((prev) =>
@@ -860,7 +875,7 @@ export function App() {
   };
 
   const handleAddWorkNote = (jobId: string, note: string) => {
-    const nowLabel = '24 Dec 2026, Just now';
+    const nowLabel = formatDemoNowLabel();
     setServiceJobs((prev) =>
       prev.map((job) =>
         job.id === jobId
@@ -918,7 +933,7 @@ export function App() {
       amount: parsedAmount,
       paymentMethod: values.paymentMethod,
       paymentDate: values.paymentDate,
-      entryAt: '24 Dec 2026, Just now',
+      entryAt: formatDemoNowLabel(),
       collectedById: values.collectedById,
       collectedByName: collectorName,
       collectedByRole: collectorRole,
@@ -958,7 +973,7 @@ export function App() {
     setSupportRequest((prev) => ({
       ...prev,
       status: nextStatus,
-      approvedAt: nextStatus === 'Active' ? '24 Dec 2026, Just now' : prev.approvedAt,
+      approvedAt: nextStatus === 'Active' ? formatDemoNowLabel() : prev.approvedAt,
       expiresLabel:
         nextStatus === 'Active' ? 'Expires in 60 minutes (Demo)' : undefined,
     }));
@@ -1024,8 +1039,7 @@ export function App() {
                     activeShop?.shop_name ??
                     '',
                   cityLabel: liveBusinessProfile?.area ?? '',
-                  summaryNote:
-                    liveBusinessProfile?.invoiceFooterNote ?? '',
+                  summaryNote: '',
                 }
               : {
                   shopName: businessProfile.shopName,

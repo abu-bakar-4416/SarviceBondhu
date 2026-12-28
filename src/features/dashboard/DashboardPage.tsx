@@ -171,8 +171,61 @@ export function DashboardPage({
     const customerMap = new Map((customers ?? []).map((c) => [c.id, c]));
     const applianceMap = new Map((appliances ?? []).map((a) => [a.id, a]));
     const jobById = new Map(serviceJobs.map((j) => [j.id, j]));
+    const fallbackJobIds = new Set(fallbackRecentJobs.map((item) => item.id));
+    const techNameById = new Map(demoTechnicians.map((tech) => [tech.id, tech.name]));
+
+    const statusCounts: Record<JobStatus, number> = {
+      Pending: 0,
+      Assigned: 0,
+      'In Progress': 0,
+      'On Hold': 0,
+      Completed: 0,
+      Cancelled: 0,
+    };
+    for (const job of serviceJobs) {
+      statusCounts[job.status] = (statusCounts[job.status] ?? 0) + 1;
+    }
+
+    const dynamicStatusBreakdown: JobStatusCount[] = [
+      { status: 'Pending', count: statusCounts.Pending },
+      { status: 'Assigned', count: statusCounts.Assigned },
+      { status: 'In Progress', count: statusCounts['In Progress'] },
+      ...(statusCounts['On Hold'] > 0
+        ? [{ status: 'On Hold' as const, count: statusCounts['On Hold'] }]
+        : []),
+      { status: 'Completed', count: statusCounts.Completed },
+      { status: 'Cancelled', count: statusCounts.Cancelled },
+    ];
+
+    const activeDemoJobs =
+      statusCounts.Pending +
+      statusCounts.Assigned +
+      statusCounts['In Progress'] +
+      statusCounts['On Hold'];
 
     const updatedKpis: DashboardKpiMetric[] = baseLocalizedKpis.map((metric) => {
+      if (metric.id === 'todays-jobs') {
+        return {
+          ...metric,
+          label: t('dashboard.kpis.todaysJobs.label'),
+          value: formatNumber(serviceJobs.length),
+          subtext: t('dashboard.kpis.todaysJobs.liveSubtext', {
+            completed: formatNumber(statusCounts.Completed),
+            total: formatNumber(serviceJobs.length),
+          }),
+        };
+      }
+      if (metric.id === 'active-jobs') {
+        return {
+          ...metric,
+          label: t('dashboard.kpis.activeJobs.label'),
+          value: formatNumber(activeDemoJobs),
+          subtext: t('dashboard.kpis.activeJobs.subtext', {
+            pending: formatNumber(statusCounts.Pending),
+            inProgress: formatNumber(statusCounts['In Progress']),
+          }),
+        };
+      }
       if (metric.id === 'monthly-collection') {
         return {
           ...metric,
@@ -197,8 +250,42 @@ export function DashboardPage({
       return metric;
     });
 
-    const updatedRecentJobs: RecentServiceJob[] = fallbackRecentJobs.map(
-      (item) => {
+    const newlyCreatedJobs: RecentServiceJob[] = serviceJobs
+      .filter((job) => !fallbackJobIds.has(job.id))
+      .map((job) => {
+        const cust = customerMap.get(job.customerId);
+        const app = applianceMap.get(job.applianceId);
+        const category =
+          app?.applianceType && app.applianceType !== 'Other'
+            ? app.applianceType
+            : 'AC';
+        const mappedStatus: JobStatus = job.status;
+        return {
+          id: job.id,
+          jobNumber: job.jobNumber,
+          customerName: cust ? cust.name : job.customerId,
+          customerPhone: cust ? cust.phone : '',
+          area: cust?.area ?? '',
+          applianceCategory: category,
+          applianceModel: app ? `${app.brand} ${app.model}` : job.serviceType,
+          issueSummary: job.issueSummary,
+          technicianName: job.primaryTechnicianId
+            ? (techNameById.get(job.primaryTechnicianId) ?? null)
+            : null,
+          scheduledLabel: job.scheduledDate,
+          priority: job.priority === 'Urgent' ? 'Urgent' : 'Normal',
+          status: mappedStatus,
+          totalAmount: job.billAmount,
+          paymentStatus:
+            job.paymentStatus === 'No Charge'
+              ? 'Paid'
+              : job.paymentStatus,
+        };
+      });
+
+    const updatedRecentJobs: RecentServiceJob[] = [
+      ...newlyCreatedJobs,
+      ...fallbackRecentJobs.map((item) => {
         const liveJob = jobById.get(item.id);
         if (!liveJob) return item;
         const mappedStatus: JobStatus =
@@ -212,8 +299,8 @@ export function DashboardPage({
               ? 'Paid'
               : liveJob.paymentStatus,
         };
-      }
-    );
+      }),
+    ].slice(0, 8);
 
     const updatedOutstanding: OutstandingPaymentItem[] =
       summary.outstandingJobs.slice(0, 5).map((job) => {
@@ -238,8 +325,18 @@ export function DashboardPage({
 
     return {
       kpis: updatedKpis,
+      statusBreakdown: dynamicStatusBreakdown,
       recentJobs: updatedRecentJobs,
       outstandingPayments: updatedOutstanding,
+      heroMetrics: {
+        completedJobs: statusCounts.Completed,
+        totalJobs: serviceJobs.length,
+        activeJobs: activeDemoJobs,
+        totalDue: summary.outstandingDue,
+        totalCustomers: customers?.length ?? 0,
+        totalAppliances: appliances?.length ?? 0,
+        hideFinancials: false,
+      },
     };
   }, [
     isLiveMode,
@@ -247,6 +344,7 @@ export function DashboardPage({
     payments,
     customers,
     appliances,
+    demoTechnicians,
     fallbackKpis,
     fallbackRecentJobs,
     fallbackOutstandingPayments,
@@ -367,6 +465,17 @@ export function DashboardPage({
       outstandingPayments: liveSummary.outstandingPayments,
       technicians: liveSummary.technicians,
       completedCount,
+      heroMetrics: {
+        completedJobs: completedCount,
+        totalJobs: liveSummary.totalServiceJobs,
+        activeJobs: activePipelineCount,
+        totalDue: liveSummary.canViewFinancials
+          ? (liveSummary.totalOutstandingDue ?? 0)
+          : null,
+        totalCustomers: liveSummary.totalCustomers,
+        totalAppliances: liveSummary.totalAppliances,
+        hideFinancials: !liveSummary.canViewFinancials,
+      },
     };
   }, [isLiveMode, liveSummary, t, formatCurrency, formatNumber]);
 
@@ -399,6 +508,8 @@ export function DashboardPage({
         <DashboardHeader
           business={business}
           onNewJobClick={onNewJobClick}
+          onNavigate={onNavigate}
+          metrics={liveComputed?.heroMetrics}
           isLiveMode
           isRefreshing={Boolean(liveDashboard?.isLoading)}
           onRefresh={liveDashboard?.onRefresh}
@@ -559,13 +670,20 @@ export function DashboardPage({
 
   return (
     <div className="space-y-6">
-      <DashboardHeader business={business} onNewJobClick={onNewJobClick} />
+      <DashboardHeader
+        business={business}
+        onNewJobClick={onNewJobClick}
+        onNavigate={onNavigate}
+        metrics={demoComputed?.heroMetrics}
+      />
 
       <KpiSummaryGrid metrics={demoComputed?.kpis ?? []} />
 
       {myServicesSection}
 
-      <JobStatusOverviewCard items={demoStatusBreakdown} />
+      <JobStatusOverviewCard
+        items={demoComputed?.statusBreakdown ?? demoStatusBreakdown}
+      />
 
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2">

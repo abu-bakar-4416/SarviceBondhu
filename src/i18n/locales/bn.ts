@@ -192,6 +192,17 @@ export const bnMessages: TranslationMessages = {
   },
   auth: {
     brandSubtitle: 'সার্ভিস ব্যবসা ও টেকনিশিয়ান অ্যাকাউন্ট',
+    showcase: {
+      eyebrow: 'বাংলাদেশের সার্ভিস ব্যবসার আধুনিক ওয়ার্কস্পেস',
+      headline: 'আপনার সার্ভিস দোকান চালান আরও গোছানো ও পেশাদারভাবে',
+      description:
+        'কাগজের খাতা ও হারিয়ে যাওয়া হিসাবের ঝামেলা ছেড়ে এসি, ফ্রিজ, RO, ওয়াশিং মেশিন ও IPS সার্ভিসিং—সব জব, টেকনিশিয়ান ও বকেয়া পরিচালনা করুন এক স্ক্রিনে।',
+      benefitJobs: 'দ্রুত জব এন্ট্রি, টেকনিশিয়ান অ্যাসাইন ও লাইভ স্ট্যাটাস ট্র্যাকিং',
+      benefitBilling: 'বিকাশ/নগদ/ক্যাশ পেমেন্ট, আংশিক আদায় ও বকেয়ার স্বচ্ছ হিসাব',
+      benefitWarranty: 'প্রতিটি যন্ত্রের ওয়ারেন্টি মেয়াদ ও পুরোনো সার্ভিস ইতিহাস সংরক্ষিত',
+      categoriesLabel: 'এসি · ফ্রিজ · ওয়াটার পিউরিফায়ার · ওয়াশিং মেশিন · আইপিএস',
+      trustNote: 'মাল্টি-শপ সাপোর্ট · বাংলা-প্রথম ডিজাইন · +880 OTP নিরাপত্তা',
+    },
     configMissingTitle: 'লাইভ Supabase সংযোগ কনফিগার করা নেই',
     configMissingBody:
       'অথেনটিকেশন ও ডাটাবেস সংযোগের জন্য .env.example থেকে .env.local তৈরি করে VITE_SUPABASE_URL এবং VITE_SUPABASE_ANON_KEY সেট করুন।',
@@ -283,10 +294,25 @@ export const bnMessages: TranslationMessages = {
     defaultCityLabel: 'ঢাকা মেট্রো সার্ভিস এলাকা',
     header: {
       welcome: 'স্বাগতম, {{shopName}}',
+      eyebrow: 'দৈনিক অপারেশনস ও সার্ভিস কন্ট্রোল',
       valuePropsAria: 'ServiceBondhu-এর প্রধান সুবিধা',
       valueJobs: 'জব ও টেকনিশিয়ান এক জায়গায়',
       valueWarranty: 'ওয়ারেন্টি ও সার্ভিস ইতিহাস',
       valueBilling: 'বিল, পেমেন্ট ও বকেয়া হিসাব',
+      viewJobsAction: 'সকল জব দেখুন',
+      quickActionsAria: 'দ্রুত নেভিগেশন',
+      quickBilling: 'বিল ও বকেয়া',
+      quickCustomers: 'কাস্টমার তালিকা',
+      quickTechnicians: 'টেকনিশিয়ান টিম',
+      pulseTitle: 'আজকের এক নজরে',
+      pulseCompletionLabel: 'সম্পন্ন হওয়ার হার',
+      pulseCompletionSubtext: '{{completed}} / {{total}}টি জব সম্পন্ন',
+      pulseActiveLabel: 'চলমান জব',
+      pulseDueLabel: 'মোট বকেয়া',
+      pulseCustomersLabel: 'কাস্টমার',
+      pulseAssignedLabel: 'অ্যাসাইনকৃত জব',
+      pulseAppliancesLabel: 'যন্ত্রপাতি',
+      demoPulseNote: 'ইন্টারেক্টিভ ডেমো',
     },
     liveStates: {
       refresh: 'রিফ্রেশ',

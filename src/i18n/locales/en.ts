@@ -192,6 +192,17 @@ export const enMessages: TranslationMessages = {
   },
   auth: {
     brandSubtitle: 'Service Shop & Technician Account',
+    showcase: {
+      eyebrow: 'Modern workspace for Bangladeshi service businesses',
+      headline: 'Run your appliance service shop cleanly and profitably',
+      description:
+        'Replace paper notebooks and lost dues with one calm dashboard for AC, refrigerator, RO purifier, washing machine, and IPS jobs, technicians, and billing.',
+      benefitJobs: 'Fast job creation, technician assignment, and live status tracking',
+      benefitBilling: 'Transparent cash, bKash & Nagad collections, partial payments, and dues',
+      benefitWarranty: 'Complete appliance warranty dates and past service history in seconds',
+      categoriesLabel: 'AC · Refrigerator · Water Purifier · Washing Machine · IPS',
+      trustNote: 'Multi-shop ready · Bengali-first design · +880 OTP security',
+    },
     configMissingTitle: 'Live Supabase connection not configured',
     configMissingBody:
       'Copy .env.example to .env.local and set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to connect live authentication.',
@@ -283,10 +294,25 @@ export const enMessages: TranslationMessages = {
     defaultCityLabel: 'Dhaka Metro Operations',
     header: {
       welcome: 'Welcome back, {{shopName}}',
+      eyebrow: 'Daily Operations & Service Control',
       valuePropsAria: 'Key ServiceBondhu benefits',
       valueJobs: 'Jobs and technicians together',
       valueWarranty: 'Warranty and service history',
       valueBilling: 'Billing, payments, and dues',
+      viewJobsAction: 'View All Jobs',
+      quickActionsAria: 'Quick actions',
+      quickBilling: 'Billing & Dues',
+      quickCustomers: 'Customers',
+      quickTechnicians: 'Technicians',
+      pulseTitle: 'Operational Snapshot',
+      pulseCompletionLabel: 'Completion rate',
+      pulseCompletionSubtext: '{{completed}} / {{total}} jobs completed',
+      pulseActiveLabel: 'Active jobs',
+      pulseDueLabel: 'Total due',
+      pulseCustomersLabel: 'Customers',
+      pulseAssignedLabel: 'Assigned jobs',
+      pulseAppliancesLabel: 'Appliances',
+      demoPulseNote: 'Interactive demo',
     },
     liveStates: {
       refresh: 'Refresh',
